@@ -1,0 +1,13 @@
+# Raw and private data: never commit
+_extracted_raw/
+raw_data/
+raw_data/*.zip
+sqlite_export/
+data/drive_download*
+data/besoccer_squads.json
+data/ethiopian_premier_league_standings.json
+*.xlsx
+*.xls
+*.csv
+*.zip
+.DS_Store

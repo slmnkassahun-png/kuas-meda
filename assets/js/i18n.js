@@ -1,0 +1,104 @@
+// UI strings. English is the source; Amharic must be reviewed by a native speaker before launch.
+// Add Afaan Oromoo by adding an "om" column and the option in LANGS.
+export const LANGS = { en: "English", am: "አማርኛ" };
+
+const STR = {
+  skip: ["Skip to content", "ወደ ይዘት ዝለል"],
+  tagline: ["Every Ethiopian match, on the record.", "እያንዳንዱ የኢትዮጵያ ጨዋታ በመዝገብ ላይ።"],
+  "nav.home": ["Home", "መነሻ"], "nav.table": ["Table", "ሰንጠረዥ"], "nav.results": ["Results", "ውጤቶች"],
+  "nav.clubs": ["Clubs", "ክለቦች"], "nav.compare": ["Compare", "ማወዳደር"], "nav.history": ["History", "ታሪክ"],
+ "nav.about": ["About & data", "ስለ መረጃው"],
+    "nav.players": ["Players", "ተጫዋቾች"],
+    "nav.transfers": ["Transfers", "ዝውውሮች"],
+    "nav.career": ["Career", "የሙያ ታሪክ"],
+    "nav.stadiums": ["Stadiums", "ስታዲየሞች"],
+    "nav.heatmaps": ["Heatmaps", "ሂትማፕ"],
+  theme: ["Theme", "ገጽታ"], lang: ["Language", "ቋንቋ"],
+  loading: ["Loading…", "በመጫን ላይ…"], failed: ["The data could not be loaded. Please refresh the page.", "መረጃውን መጫን አልተቻለም። እባክዎ ገጹን ያድሱ።"],
+  notfound: ["Page not found", "ገጹ አልተገኘም"], backhome: ["Back to home", "ወደ መነሻ ተመለስ"],
+  "hero.eyebrow": ["Ethiopian Premier League data", "የኢትዮጵያ ፕሪሚየር ሊግ መረጃ"],
+  "hero.text": ["Tables, results, club records and the full list of champions since 1944, in English and Amharic.", "ሰንጠረዦች፣ ውጤቶች፣ የክለብ መዝገቦች እና ከ1944 ጀምሮ ያሉ ሻምፒዮኖች ሙሉ ዝርዝር፣ በአማርኛና በእንግሊዝኛ።"],
+  "hero.table": ["View the table", "ሰንጠረዡን ተመልከት"], "hero.results": ["Latest results", "የቅርብ ውጤቶች"],
+  "stat.matches": ["Matches on record", "የተመዘገቡ ጨዋታዎች"], "stat.seasons": ["Seasons", "የውድድር ዘመናት"],
+  "stat.clubs": ["Clubs", "ክለቦች"], "stat.goals": ["Goals recorded", "የተመዘገቡ ግቦች"],
+  leaders: ["League leaders", "የሊጉ መሪዎች"], latest: ["Latest results", "የቅርብ ጊዜ ውጤቶች"],
+  upcoming: ["Upcoming fixtures", "የሚቀጥሉ ጨዋታዎች"], noupcoming: ["No fixtures are scheduled in the data.", "በመረጃው ውስጥ የተያዘ ጨዋታ የለም።"],
+  titles: ["Most league titles", "ብዙ ዋንጫ ያነሱ"], fulltable: ["Full table", "ሙሉ ሰንጠረዥ"], allresults: ["All results", "ሁሉም ውጤቶች"],
+  season: ["Season", "የውድድር ዘመን"], club: ["Club", "ክለብ"], allclubs: ["All clubs", "ሁሉም ክለቦች"],
+  "col.pos": ["Pos", "ደ"], "col.p": ["P", "ጨ"], "col.w": ["W", "አ"], "col.d": ["D", "አቻ"], "col.l": ["L", "ተ"],
+  "col.gf": ["GF", "ያ"], "col.ga": ["GA", "የተ"], "col.gd": ["GD", "ልዩ"], "col.pts": ["Pts", "ነጥ"],
+  "col.pos.f": ["Position", "ደረጃ"], "col.p.f": ["Played", "የተጫወተ"], "col.w.f": ["Won", "ያሸነፈ"], "col.d.f": ["Drawn", "አቻ የወጣ"],
+  "col.l.f": ["Lost", "የተሸነፈ"], "col.gf.f": ["Goals for", "ያስቆጠረው ግብ"], "col.ga.f": ["Goals against", "የተቆጠረበት ግብ"],
+  "col.gd.f": ["Goal difference", "የግብ ልዩነት"], "col.pts.f": ["Points", "ነጥብ"],
+  tablecap: ["League table after matchday {md}", "ከ{md}ኛ ሳምንት በኋላ ያለ የሊግ ደረጃ"],
+  inprogress: ["Season in progress.", "ውድድር ዘመኑ በመካሄድ ላይ ነው።"],
+  tablenote: ["Some earlier seasons are snapshots and may not show the final matchday.", "አንዳንድ ቀደምት ዘመናት የመጨረሻውን ሳምንት ላያሳዩ ይችላሉ።"],
+  more: ["Show more", "ተጨማሪ አሳይ"], nomatches: ["No matches found for this selection.", "ለዚህ ምርጫ ምንም ጨዋታ አልተገኘም።"],
+  vs: ["vs", "ከ"], tbc: ["Not played", "አልተጫወቱም"],
+  "clubs.title": ["Clubs", "ክለቦች"], "clubs.current": ["2026/27 Premier League clubs", "የ2026/27 ፕሪሚየር ሊግ ክለቦች"],
+  "clubs.former": ["Former and other clubs in the records", "በመዝገቡ ውስጥ ያሉ የቀድሞና ሌሎች ክለቦች"],
+  "club.record": ["All-time record in the data", "በመረጃው ውስጥ ያለ አጠቃላይ ውጤት"], "club.seasons": ["League positions by season", "በየውድድር ዘመኑ የሊግ ደረጃ"],
+  "club.recent": ["Recent matches", "የቅርብ ጊዜ ጨዋታዎች"], "club.back": ["All clubs", "ሁሉም ክለቦች"],
+  "club.seasontable": ["Season by season", "በየውድድር ዘመኑ"], "club.nodata": ["No league table entries for this club.", "ለዚህ ክለብ የሊግ ደረጃ መዝገብ የለም።"],
+  "cmp.title": ["Compare two clubs", "ሁለት ክለቦችን ማወዳደር"], "cmp.a": ["First club", "የመጀመሪያ ክለብ"], "cmp.b": ["Second club", "ሁለተኛ ክለብ"],
+  "cmp.pick": ["Choose two different clubs.", "ሁለት የተለያዩ ክለቦችን ይምረጡ።"], "cmp.wins": ["wins", "ድሎች"], "cmp.draws": ["draws", "አቻዎች"],
+  "cmp.goals": ["Goals", "ግቦች"], "cmp.matches": ["matches", "ጨዋታዎች"], "cmp.last": ["Last meetings", "የመጨረሻ ግንኙነቶች"], "cmp.none": ["These clubs have no recorded meetings.", "እነዚህ ክለቦች የተመዘገበ ግንኙነት የላቸውም።"],
+  "hist.title": ["League champions", "የሊግ ሻምፒዮኖች"], "hist.lead": ["Ethiopian champions since 1944, from the RSSSF list. Club names are merged where one club is known by several names.", "ከ1944 ጀምሮ የኢትዮጵያ ሻምፒዮኖች፣ ከRSSSF ዝርዝር። አንድ ክለብ በተለያዩ ስሞች በሚታወቅበት ቦታ ስሞቹ ተዋህደዋል።"],
+  year: ["Year", "ዓመት"], champion: ["Champion", "ሻምፒዮን"], abandoned: ["Season abandoned", "ውድድር ዘመኑ ተቋርጧል"],
+  "about.title": ["About Kuas-Meda and its data", "ስለ ኳስ ሜዳ እና መረጃው"],
+  footer: ["Kuas-Meda is an independent project. Not affiliated with the Ethiopian Football Federation or any club.", "ኳስ ሜዳ ራሱን የቻለ ፕሮጀክት ነው። ከኢትዮጵያ እግር ኳስ ፌዴሬሽንም ሆነ ከማንኛውም ክለብ ጋር ግንኙነት የለውም።"],
+  "hub.eyebrow": ["Data centre", "የመረጃ ማዕከል"], "hub.empty": ["Awaiting verified data. Nothing has been added yet.", "የተረጋገጠ መረጃ በመጠበቅ ላይ። እስካሁን ምንም አልተጨመረም።"],
+  "players.search": ["Search player", "ተጫዋች ፈልግ"], "players.note": ["Squad data for {club} only ({n} players). More clubs are added as verified data arrives.", "የ{club} ስብስብ መረጃ ብቻ ({n} ተጫዋቾች)። የተረጋገጠ መረጃ ሲደርስ ተጨማሪ ክለቦች ይጨመራሉ።"],
+  allseasons: ["All seasons", "ሁሉም ዘመናት"],
+  "col.player": ["Player", "ተጫዋች"], "col.num": ["No.", "ቁ."], "col.posi": ["Position", "ቦታ"], "col.nat": ["Nationality", "ዜግነት"], "col.age": ["Age", "ዕድሜ"], "col.ht": ["Height", "ቁመት"], "col.val": ["Value", "ዋጋ"], "col.mp": ["Apps", "ጨዋታ"], "col.goals": ["Goals", "ግቦች"],
+  manual: ["Manual entry", "በእጅ የገባ"], "f.add": ["Add", "ጨምር"], "f.remove": ["Remove", "አስወግድ"], "f.source": ["Source", "ምንጭ"], "f.player": ["Player", "ተጫዋች"],
+  "f.from": ["From", "ከ"], "f.to": ["To", "ወደ"], "f.status": ["Status", "ሁኔታ"], "f.allstatus": ["All statuses", "ሁሉም ሁኔታዎች"], "f.club.filter": ["Filter by club", "በክለብ አጣራ"],
+  "f.venue": ["Stadium", "ስታዲየም"], "f.city": ["City", "ከተማ"], "f.capacity": ["Capacity", "አቅም"], "f.surface": ["Surface", "ሜዳ"],
+  "car.intro": ["Season-by-season record. Entries you add are saved only in this browser.", "በየዘመኑ የሚታይ መዝገብ። የሚጨምሩት መረጃ በዚህ አሳሽ ውስጥ ብቻ ይቀመጣል።"],
+  "sta.intro": ["Stadium details are added by hand and saved only in this browser.", "የስታዲየም ዝርዝሮች በእጅ ይጨመራሉ፤ በዚህ አሳሽ ውስጥ ብቻ ይቀመጣሉ።"], "sta.listed": ["{n} stadiums named in the league records", "በሊጉ መዝገብ የተጠቀሱ {n} ስታዲየሞች"],
+  "tr.intro": ["Track transfers with a source. Entries are saved only in this browser, so nothing is published.", "ዝውውሮችን ከምንጭ ጋር ይከታተሉ። መረጃው በዚህ አሳሽ ውስጥ ብቻ ይቀመጣል።"],
+  "st.rumour": ["Rumour", "ወሬ"], "st.talks": ["Talks", "ድርድር"], "st.confirmed": ["Confirmed", "የተረጋገጠ"],
+  "hm.title": ["Pitch heatmap", "የሜዳ ሂትማፕ"], "hm.help": ["Choose a player and an event, then click the pitch to log a point. Points are saved only in this browser.", "ተጫዋች እና ክስተት ይምረጡ፣ ከዚያ ሜዳው ላይ ይጫኑ። ነጥቦቹ በዚህ አሳሽ ውስጥ ብቻ ይቀመጣሉ።"],
+  "hm.event": ["Event", "ክስተት"], "hm.events": ["{n} points", "{n} ነጥቦች"], "hm.clear": ["Clear player", "አጽዳ"],
+  "ev.touch": ["Touch", "ንክኪ"], "ev.shot": ["Shot", "ምት"], "ev.keypass": ["Key pass", "ቁልፍ ኳስ"], "ev.recovery": ["Recovery", "ኳስ ማስመለስ"],
+  dataasof: ["Data built {date}", "መረጃው የተዘጋጀው {date}"],
+};
+
+const ORDER = ["en", "am"];
+let lang = "en";
+export const getLang = () => lang;
+export function initLang() {
+  let saved = null;
+  try { saved = localStorage.getItem("km-lang"); } catch { /* storage may be blocked */ }
+  const nav = (navigator.language || "en").toLowerCase();
+  lang = saved && LANGS[saved] ? saved : nav.startsWith("am") ? "am" : "en";
+  document.documentElement.lang = lang;
+  return lang;
+}
+export function setLang(l) {
+  if (!LANGS[l]) return;
+  lang = l;
+  document.documentElement.lang = l;
+  try { localStorage.setItem("km-lang", l); } catch { /* ignore */ }
+}
+export function t(key, vars) {
+  const row = STR[key];
+  let out = row ? (row[ORDER.indexOf(lang)] || row[0]) : key;
+  if (vars) for (const [k, v] of Object.entries(vars)) out = out.replace(`{${k}}`, String(v));
+  return out;
+}
+
+// Dates use the Addis Ababa time zone. In Amharic the Ethiopian calendar is shown.
+export function fmtDate(iso) {
+  const d = new Date(iso);
+  const opts = { timeZone: "Africa/Addis_Ababa", day: "numeric", month: "short", year: "numeric" };
+  try { return new Intl.DateTimeFormat(lang === "am" ? "am-ET-u-ca-ethiopic" : "en-GB", opts).format(d); }
+  catch { return d.toISOString().slice(0, 10); }
+}
+export function fmtTime(iso) {
+  try { return new Intl.DateTimeFormat("en-GB", { timeZone: "Africa/Addis_Ababa", hour: "2-digit", minute: "2-digit", hour12: false }).format(new Date(iso)); }
+  catch { return ""; }
+}
+export function dayKey(iso) {
+  return new Intl.DateTimeFormat("en-CA", { timeZone: "Africa/Addis_Ababa" }).format(new Date(iso));
+}

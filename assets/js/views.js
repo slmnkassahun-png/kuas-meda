@@ -1,0 +1,221 @@
+import { h, s, badge, clear, logoMark } from "./dom.js";
+import { t, getLang, fmtDate, fmtTime, dayKey } from "./i18n.js";
+import { record, headToHead, clubName, seasonLabel } from "./data.js";
+
+const PAGE = 60;
+const nm = (d, id) => clubName(d, id, getLang());
+const link = (href, text, cls) => h("a", { href, class: cls }, text);
+const clubLink = (d, id) => link(`#/club/${id}`, nm(d, id));
+const clubCell = (d, id) => h("span", { class: "clubcell" }, badge(nm(d, id)), clubLink(d, id));
+
+function select(label, id, options, value, onChange) {
+  const el = h("select", { id }, options.map(([v, text]) => h("option", { value: v, selected: v === value }, text)));
+  el.addEventListener("change", () => onChange(el.value));
+  return h("label", { class: "field", for: id }, label, el);
+}
+
+function matchRow(d, m, showDate = true) {
+  const done = Number.isInteger(m.hg) && Number.isInteger(m.ag);
+  return h("li", { class: "match" },
+    h("span", { class: "team" }, badge(nm(d, m.h)), clubLink(d, m.h)),
+    done ? h("span", { class: "score", "aria-label": `${m.hg} – ${m.ag}` }, `${m.hg} – ${m.ag}`)
+         : h("span", { class: "score pending" }, fmtTime(m.d) || t("vs")),
+    h("span", { class: "team away" }, clubLink(d, m.a), badge(nm(d, m.a))),
+    showDate ? h("span", { class: "when" }, `${fmtDate(m.d)} · ${seasonLabel(m.s)}`) : null);
+}
+
+function matchList(d, list, showDate = true) {
+  if (!list.length) return h("p", { class: "muted" }, t("nomatches"));
+  return h("ul", { class: "matches" }, list.map((m) => matchRow(d, m, showDate)));
+}
+
+function standingsTable(d, season, limit, compact) {
+  const rows = (d.standings[season] || []).slice(0, limit || Infinity);
+  const md = rows.length ? rows[0].md : "";
+  const cols = compact ? ["pos", "club", "p", "w", "d", "l", "gd", "pts"] : ["pos", "club", "p", "w", "d", "l", "gf", "ga", "gd", "pts"];
+  const head = h("tr", null, cols.map((c) => c === "club"
+    ? h("th", { scope: "col", class: "l" }, t("club"))
+    : h("th", { scope: "col", title: t(`col.${c}.f`) }, t(`col.${c}`))));
+  const body = rows.map((r) => {
+    const gd = r.gf - r.ga;
+    return h("tr", { class: r.pos === 1 ? "champ" : null },
+      h("td", { class: "pos" }, r.pos), h("td", null, clubCell(d, r.club)), h("td", null, r.p), h("td", null, r.w), h("td", null, r.d),
+      h("td", null, r.l), compact ? null : h("td", null, r.gf), compact ? null : h("td", null, r.ga),
+      h("td", { class: gd > 0 ? "gd-pos" : gd < 0 ? "gd-neg" : null }, gd > 0 ? `+${gd}` : gd), h("td", { class: "pts" }, r.pts));
+  });
+  return h("div", { class: "table-wrap", role: "region", tabindex: 0, "aria-label": `${t("nav.table")} ${seasonLabel(season)}` },
+    h("table", null, h("caption", null, `${seasonLabel(season)} · ${t("tablecap", { md })}`), h("thead", null, head), h("tbody", null, body)));
+}
+
+function bars(items) {
+  const max = Math.max(1, ...items.map((i) => i[1]));
+  return h("ul", { class: "bars" }, items.map(([name, n, href]) => h("li", null,
+    href ? link(href, name) : h("span", null, name),
+    h("span", { class: "bar-track" }, h("span", { class: "bar-fill", vars: { "--w": `${(n / max) * 100}%` } })),
+    h("b", null, n))));
+}
+
+// ---------- Views ----------
+export function home(d) {
+  const latest = d.latestSeason;
+  const lastPlayed = [...d.played].slice(-8).reverse();
+  const now = Date.now() - 6 * 3600e3;
+  const next = d.matches.filter((m) => !Number.isInteger(m.hg) && new Date(m.d).getTime() >= now).slice(0, 8);
+  const goals = d.played.reduce((n, m) => n + m.hg + m.ag, 0);
+  const tile = (n, label) => h("div", { class: "tile" }, h("b", null, n.toLocaleString("en-US")), h("span", null, label));
+  return h("div", null,
+    h("section", { class: "hero" },
+      h("p", { class: "eyebrow" }, t("hero.eyebrow")),
+      h("h1", null, t("tagline")),
+      h("p", null, t("hero.text")),
+      h("div", { class: "hero-actions" }, link("#/table", t("hero.table"), "btn"), link("#/results", t("hero.results"), "btn ghost"))),
+    h("div", { class: "tiles" }, tile(d.played.length, t("stat.matches")), tile(d.seasons.length, t("stat.seasons")),
+      tile(d.clubs.filter((c) => c.current).length, t("stat.clubs")), tile(goals, t("stat.goals"))),
+    h("div", { class: "grid cols-2" },
+      h("section", { class: "card" }, h("h2", null, `${t("leaders")} · ${seasonLabel(latest)}`), standingsTable(d, latest, 5, true),
+        h("p", null, link("#/table", t("fulltable")))),
+      h("section", { class: "card" }, h("h2", null, t("latest")), matchList(d, lastPlayed), h("p", null, link("#/results", t("allresults")))),
+      h("section", { class: "card" }, h("h2", null, t("upcoming")), next.length ? matchList(d, next) : h("p", { class: "muted" }, t("noupcoming"))),
+      h("section", { class: "card" }, h("h2", null, t("titles")), bars(d.titles.slice(0, 6)), h("p", null, link("#/history", t("nav.history"))))));
+}
+
+export function tableView(d, q, nav) {
+  const season = d.seasons.includes(q.season) ? q.season : d.latestSeason;
+  const opts = [...d.seasons].reverse().map((x) => [x, seasonLabel(x)]);
+  return h("div", null,
+    h("div", { class: "page-head" }, h("h1", null, t("nav.table")),
+      h("div", { class: "filters" }, select(t("season"), "f-season", opts, season, (v) => nav(`#/table?season=${v}`)))),
+    standingsTable(d, season),
+    h("p", { class: "notice" }, season === d.latestSeason ? `${t("inprogress")} ${t("tablenote")}` : t("tablenote")));
+}
+
+export function resultsView(d, q, nav) {
+  const season = d.matchSeasons.includes(q.season) ? q.season : d.matchSeasons[d.matchSeasons.length - 1];
+  const club = d.clubById.has(q.club) ? q.club : "";
+  const limit = Math.max(PAGE, parseInt(q.n, 10) || PAGE);
+  const go = (patch) => { const p = { season, club, ...patch }; nav(`#/results?season=${p.season}${p.club ? `&club=${p.club}` : ""}`); };
+  const list = d.matches.filter((m) => m.s === season && (!club || m.h === club || m.a === club)).sort((a, b) => b.d.localeCompare(a.d));
+  const shown = list.slice(0, limit);
+  const groups = new Map();
+  for (const m of shown) { const k = dayKey(m.d); if (!groups.has(k)) groups.set(k, []); groups.get(k).push(m); }
+  const clubsInSeason = [...new Set(d.matches.filter((m) => m.s === season).flatMap((m) => [m.h, m.a]))]
+    .sort((a, b) => nm(d, a).localeCompare(nm(d, b)));
+  const out = h("div", null,
+    h("div", { class: "page-head" }, h("h1", null, t("nav.results")),
+      h("div", { class: "filters" },
+        select(t("season"), "f-season", [...d.matchSeasons].reverse().map((x) => [x, seasonLabel(x)]), season, (v) => go({ season: v, club: "" })),
+        select(t("club"), "f-club", [["", t("allclubs")], ...clubsInSeason.map((c) => [c, nm(d, c)])], club, (v) => go({ club: v })))));
+  if (!list.length) out.append(h("p", { class: "muted" }, t("nomatches")));
+  for (const [k, ms] of groups) {
+    out.append(h("h2", { class: "day" }, fmtDate(ms[0].d)), h("ul", { class: "matches" }, ms.map((m) => matchRow(d, m, false))));
+  }
+  if (list.length > shown.length) {
+    out.append(h("p", null, h("button", { class: "btn outline", type: "button", onclick: () => nav(`#/results?season=${season}${club ? `&club=${club}` : ""}&n=${limit + PAGE}`) }, t("more"))));
+  }
+  return out;
+}
+
+export function clubsView(d) {
+  const card = (c) => h("a", { class: "club-card", href: `#/club/${c.id}` }, badge(nm(d, c.id)), h("b", null, nm(d, c.id)), h("small", null, c.city || (getLang() === "am" ? c.name : "")));
+  const sorted = (arr) => [...arr].sort((a, b) => nm(d, a.id).localeCompare(nm(d, b.id)));
+  return h("div", null, h("div", { class: "page-head" }, h("h1", null, t("clubs.title"))),
+    h("h2", null, t("clubs.current")), h("div", { class: "club-grid" }, sorted(d.clubs.filter((c) => c.current)).map(card)),
+    h("h2", null, t("clubs.former")), h("div", { class: "club-grid" }, sorted(d.clubs.filter((c) => !c.current)).map(card)));
+}
+
+function positionChart(d, rows) {
+  if (rows.length < 2) return null;
+  const W = 640, H = 220, L = 34, R = 14, T = 14, B = 30;
+  const maxPos = Math.max(18, ...rows.map((r) => r.pos));
+  const x = (i) => L + (i * (W - L - R)) / (rows.length - 1);
+  const y = (p) => T + ((p - 1) * (H - T - B)) / (maxPos - 1);
+  const els = [];
+  for (const p of [1, 5, 10, 15, maxPos]) els.push(s("line", { x1: L, x2: W - R, y1: y(p), y2: y(p), class: "axis", stroke: "#d9d6c6", "stroke-width": 1 }), s("text", { x: L - 6, y: y(p) + 4, "text-anchor": "end" }, p));
+  rows.forEach((r, i) => { if (i % Math.ceil(rows.length / 8) === 0) els.push(s("text", { x: x(i), y: H - 8, "text-anchor": "middle" }, seasonLabel(r.season))); });
+  els.push(s("polyline", { class: "line", points: rows.map((r, i) => `${x(i)},${y(r.pos)}`).join(" ") }));
+  rows.forEach((r, i) => els.push(s("circle", { class: "dot", cx: x(i), cy: y(r.pos), r: 4 }, s("title", null, `${seasonLabel(r.season)}: ${r.pos}`))));
+  return s("svg", { class: "chart", viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": t("club.seasons"), preserveAspectRatio: "xMidYMid meet" }, els);
+}
+
+export function clubView(d, id) {
+  const c = d.clubById.get(id);
+  if (!c) return notFound();
+  const rec = record(d, id);
+  const rows = d.seasons.map((season) => { const r = (d.standings[season] || []).find((x) => x.club === id); return r ? { season, ...r } : null; }).filter(Boolean);
+  const recent = d.played.filter((m) => m.h === id || m.a === id).slice(-10).reverse();
+  const tile = (n, label) => h("div", { class: "tile" }, h("b", null, n), h("span", null, label));
+  const seasonRows = [...rows].reverse().map((r) => h("tr", null, h("td", { class: "l" }, seasonLabel(r.season)), h("td", null, r.pos), h("td", null, r.p), h("td", null, r.w), h("td", null, r.d), h("td", null, r.l), h("td", { class: "pts" }, r.pts)));
+  return h("div", null,
+    h("p", null, link("#/clubs", `← ${t("club.back")}`)),
+    h("div", { class: "club-head" }, badge(nm(d, id)), h("div", null, h("h1", null, nm(d, id)), h("p", { class: "muted" }, [getLang() === "am" ? c.name : c.am, c.city].filter(Boolean).join(" · ")))),
+    h("h2", null, t("club.record")),
+    h("div", { class: "tiles" }, tile(rec.p, t("col.p.f")), tile(rec.w, t("col.w.f")), tile(rec.d, t("col.d.f")), tile(rec.l, t("col.l.f")), tile(`${rec.gf}–${rec.ga}`, `${t("col.gf")}–${t("col.ga")}`)),
+    h("div", { class: "grid cols-2" },
+      h("section", { class: "card" }, h("h2", null, t("club.seasons")), positionChart(d, rows) || h("p", { class: "muted" }, t("club.nodata"))),
+      h("section", { class: "card" }, h("h2", null, t("club.recent")), matchList(d, recent))),
+    rows.length ? h("section", null, h("h2", null, t("club.seasontable")),
+      h("div", { class: "table-wrap", role: "region", tabindex: 0, "aria-label": t("club.seasontable") }, h("table", null,
+        h("thead", null, h("tr", null, h("th", { scope: "col", class: "l" }, t("season")), ["pos", "p", "w", "d", "l", "pts"].map((k) => h("th", { scope: "col", title: t(`col.${k}.f`) }, t(`col.${k}`))))),
+        h("tbody", null, seasonRows)))) : null);
+}
+
+export function compareView(d, q, nav) {
+  const pool = d.clubs.filter((c) => c.current || d.played.some((m) => m.h === c.id || m.a === c.id)).sort((a, b) => nm(d, a.id).localeCompare(nm(d, b.id)));
+  const ids = new Set(pool.map((c) => c.id));
+  const a = ids.has(q.a) ? q.a : "saint-george", b = ids.has(q.b) ? q.b : "ethiopian-coffee";
+  const go = (p) => nav(`#/compare?a=${p.a}&b=${p.b}`);
+  const opts = pool.map((c) => [c.id, nm(d, c.id)]);
+  const out = h("div", null, h("div", { class: "page-head" }, h("h1", null, t("cmp.title")),
+    h("div", { class: "filters" }, select(t("cmp.a"), "f-a", opts, a, (v) => go({ a: v, b })), select(t("cmp.b"), "f-b", opts, b, (v) => go({ a, b: v })))));
+  if (a === b) { out.append(h("p", { class: "notice" }, t("cmp.pick"))); return out; }
+  const r = headToHead(d, a, b);
+  if (!r.games.length) { out.append(h("p", { class: "notice" }, t("cmp.none"))); return out; }
+  out.append(h("section", { class: "card" },
+    h("div", { class: "h2h" },
+      h("div", null, badge(nm(d, a)), h("h3", null, nm(d, a)), h("div", { class: "big" }, r.aw), h("span", { class: "muted" }, t("cmp.wins"))),
+      h("div", { class: "draws" }, h("div", { class: "big" }, r.d), h("span", null, t("cmp.draws"))),
+      h("div", null, badge(nm(d, b)), h("h3", null, nm(d, b)), h("div", { class: "big" }, r.bw), h("span", { class: "muted" }, t("cmp.wins")))),
+    h("p", { class: "muted" }, `${t("cmp.goals")}: ${r.ag} – ${r.bg} · ${r.games.length} ${t("cmp.matches")}`)),
+    h("h2", null, t("cmp.last")), matchList(d, r.games.slice(-10).reverse()));
+  return out;
+}
+
+export function historyView(d) {
+  const rows = [...d.champions].reverse().map((c) => h("tr", null, h("td", { class: "l" }, c.year),
+    h("td", { class: "l" }, c.club ? clubCell(d, c.club) : c.name ? c.name : h("span", { class: "muted" }, t("abandoned")))));
+  return h("div", null, h("div", { class: "page-head" }, h("h1", null, t("hist.title"))), h("p", { class: "muted prose" }, t("hist.lead")),
+    h("div", { class: "grid cols-2" },
+      h("section", { class: "card" }, h("h2", null, t("titles")), bars(d.titles.slice(0, 12).map(([name, n]) => {
+        const c = d.clubs.find((x) => x.name === name); return [c ? nm(d, c.id) : name, n, c ? `#/club/${c.id}` : null]; }))),
+      h("div", { class: "table-wrap", role: "region", tabindex: 0, "aria-label": t("hist.title") }, h("table", null,
+        h("thead", null, h("tr", null, h("th", { scope: "col", class: "l" }, t("year")), h("th", { scope: "col", class: "l" }, t("champion")))), h("tbody", null, rows)))));
+}
+
+export function aboutView(d) {
+  const en = [
+    ["What this is", "Kuas-Meda (ኳስ ሜዳ, “football pitch”) is an independent, open record of Ethiopian Premier League results, tables and champions. It has no accounts, no ads and no trackers."],
+    ["Where the data comes from", "League tables and results come from supplied Ethiopian Premier League workbooks. Champions come from the RSSSF list “Ethiopia – List of Champions”. Club names that appear under several spellings were merged by hand."],
+    ["Known limits", "Some seasons are partial snapshots, and a few results may be missing or wrong. Scores shown as “Not played” have no recorded result. Player statistics are not shown until the right to publish them is confirmed. Treat everything as unofficial."],
+    ["Privacy and security", "This site sets no cookies and loads no third-party scripts, fonts or analytics. Your language and theme choice are saved only in your browser. To report a security problem, see SECURITY.md in the project repository."],
+    ["Corrections", "Spotted a mistake or want your data removed? Open an issue in the project repository."],
+  ];
+  const am = [
+    ["ይህ ምንድን ነው", "ኳስ ሜዳ የኢትዮጵያ ፕሪሚየር ሊግ ውጤቶች፣ ሰንጠረዦችና ሻምፒዮኖች ራሱን የቻለ ክፍት መዝገብ ነው። መለያ፣ ማስታወቂያም ሆነ መከታተያ የለውም።"],
+    ["መረጃው ከየት ይመጣል", "የሊግ ሰንጠረዦችና ውጤቶች ከቀረቡ የኢትዮጵያ ፕሪሚየር ሊግ ሠንጠረዥ ፋይሎች የተወሰዱ ናቸው። ሻምፒዮኖች ከRSSSF “Ethiopia – List of Champions” ዝርዝር ነው። በተለያዩ ፊደላት የተጻፉ የክለብ ስሞች በእጅ ተዋህደዋል።"],
+    ["የሚታወቁ ገደቦች", "አንዳንድ ዘመናት ከፊል መረጃ ናቸው፤ ጥቂት ውጤቶችም ላይኖሩ ወይም ሊሳሳቱ ይችላሉ። የተጫዋቾች ስታቲስቲክስ የማተም መብቱ እስኪረጋገጥ አይታይም። ሁሉንም ኦፊሴላዊ ያልሆነ መረጃ አድርገው ይመልከቱ።"],
+    ["ግላዊነትና ደኅንነት", "ይህ ድር ጣቢያ ኩኪ አያስቀምጥም፤ የውጭ ስክሪፕት፣ ፎንት ወይም ትንታኔ አይጭንም። የቋንቋና የገጽታ ምርጫዎ በአሳሽዎ ውስጥ ብቻ ይቀመጣል።"],
+    ["እርማቶች", "ስህተት አግኝተዋል ወይስ መረጃዎ እንዲወገድ ይፈልጋሉ? በፕሮጀክቱ ማከማቻ ውስጥ issue ይክፈቱ።"],
+  ];
+  const body = getLang() === "am" ? am : en;
+  return h("div", { class: "prose" }, h("h1", null, t("about.title")),
+    body.map(([title, text]) => [h("h2", null, title), h("p", null, text)]),
+    h("p", { class: "muted" }, t("dataasof", { date: d.meta.built })));
+}
+
+export function notFound() {
+  return h("div", { class: "state" }, h("h1", null, t("notfound")), link("#/", t("backhome"), "btn"));
+}
+
+export function loading() { return h("div", { class: "state", role: "status" }, t("loading")); }
+export function failed() { return h("div", { class: "state", role: "alert" }, t("failed")); }
+export { clear, logoMark };

@@ -1,0 +1,88 @@
+import { h, clear, logoMark } from "./dom.js";
+import { t, initLang, setLang, getLang, LANGS } from "./i18n.js";
+import { loadData } from "./data.js";
+import * as V from "./views.js";
+import * as H from "./hub.js";
+
+const app = document.getElementById("app");
+const navEl = document.getElementById("nav");
+const toolsEl = document.getElementById("tools");
+const footEl = document.getElementById("foot");
+let data = null;
+
+const ROUTES = [["home", ""], ["table", "table"], ["results", "results"], ["clubs", "clubs"], ["compare", "compare"], ["history", "history"], ["players", "players"], ["about", "about"]];
+
+function parseHash() {
+  const raw = location.hash.replace(/^#\/?/, "");
+  const [path, query = ""] = raw.split("?");
+  const q = {};
+  for (const [k, v] of new URLSearchParams(query)) if (/^[\w-]{1,40}$/.test(k) && /^[\w.-]{0,40}$/.test(v)) q[k] = v; // only simple tokens
+  const parts = path.split("/").filter(Boolean);
+  return { parts, q };
+}
+const nav = (hash) => { if (location.hash === hash) render(); else location.hash = hash; };
+
+function chrome() {
+  const { parts } = parseHash();
+  const current = parts[0] || "";
+  const active = parts[0] === "club" ? "clubs" : current;
+  clear(navEl);
+  for (const [key, path] of ROUTES) navEl.append(h("a", { href: `#/${path}`, "aria-current": active === path ? "page" : null }, t(`nav.${key}`)));
+  clear(toolsEl);
+  const next = getLang() === "en" ? "am" : "en";
+  toolsEl.append(
+    h("button", { class: "btn-icon", type: "button", title: t("lang"), "aria-label": `${t("lang")}: ${LANGS[next]}`, onclick: () => { setLang(next); render(); } }, LANGS[next]),
+    h("button", { class: "btn-icon", type: "button", title: t("theme"), "aria-label": t("theme"), onclick: toggleTheme }, "◐"));
+  clear(footEl);
+  footEl.append(h("span", null, t("footer")), h("span", null, h("a", { href: "#/about" }, t("nav.about")), " · © Kuas-Meda"));
+  document.querySelector(".skip").textContent = t("skip");
+}
+
+function toggleTheme() {
+  const cur = document.documentElement.dataset.theme || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+  const next = cur === "dark" ? "light" : "dark";
+  document.documentElement.dataset.theme = next;
+  try { localStorage.setItem("km-theme", next); } catch { /* ignore */ }
+}
+
+function viewFor({ parts, q }) {
+  const [a, b] = parts;
+  if (!a) return [V.home(data), ""];
+  if (a === "table") return [V.tableView(data, q, nav), t("nav.table")];
+  if (a === "results") return [V.resultsView(data, q, nav), t("nav.results")];
+  if (a === "clubs") return [V.clubsView(data), t("nav.clubs")];
+  if (a === "club" && b && data.clubById.has(b)) return [V.clubView(data, b), data.clubById.get(b).name];
+  if (a === "compare") return [V.compareView(data, q, nav), t("nav.compare")];
+  if (a === "history") return [V.historyView(data), t("nav.history")];
+  if (a === "players") return [H.playersView(data), t("nav.players")];
+  if (a === "career") return [H.careerView(data), t("nav.career")];
+  if (a === "stadiums") return [H.stadiumsView(data), t("nav.stadiums")];
+  if (a === "transfers") return [H.transfersView(data), t("nav.transfers")];
+  if (a === "heatmaps") return [H.heatmapsView(data), t("nav.heatmaps")];
+  if (a === "about") return [V.aboutView(data), t("nav.about")];
+  return [V.notFound(), t("notfound")];
+}
+
+let lastKey = "";
+function render() {
+  chrome();
+  if (!data) return;
+  const route = parseHash();
+  const [view, title] = viewFor(route);
+  clear(app).append(view);
+  document.title = title ? `${title} · Kuas-Meda ኳስ ሜዳ` : "Kuas-Meda ኳስ ሜዳ · Ethiopian football on the record";
+  const key = route.parts.join("/");
+  if (key !== lastKey) { window.scrollTo(0, 0); app.focus({ preventScroll: true }); lastKey = key; }
+}
+
+async function start() {
+  try { const th = localStorage.getItem("km-theme"); if (th === "dark" || th === "light") document.documentElement.dataset.theme = th; } catch { /* ignore */ }
+  initLang();
+  document.getElementById("brand-mark").append(logoMark());
+  chrome();
+  clear(app).append(V.loading());
+  try { data = await loadData(); } catch { clear(app).append(V.failed()); return; }
+  render();
+  addEventListener("hashchange", render);
+}
+start();

@@ -1,0 +1,9 @@
+name = "kuas-meda-edge"
+main = "worker.js"
+compatibility_date = "2026-11-30"
+
+[vars]
+# Where the static files are published. Change to your GitHub Pages address.
+ORIGIN = "https://YOUR-ORG.github.io/kuas-meda"
+
+# Then add a Route for your domain, e.g. kuas-meda.example/* , in the Cloudflare dashboard.
