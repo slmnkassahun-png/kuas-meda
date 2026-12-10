@@ -188,3 +188,5 @@ td.pos { width: 3em; color: var(--muted); }
 .pitch { width: 100%; max-width: 720px; height: auto; display: block; margin-top: 12px; border-radius: 10px; cursor: crosshair; }
 .prose { max-width: 70ch; }
 .card + .table-wrap, .card + div, .filters + div { margin-top: 16px; }
+
+.match .scorers { grid-column: 1 / -1; font-size: .78rem; color: var(--muted); padding-top: 2px; }

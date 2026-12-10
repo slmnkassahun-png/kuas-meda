@@ -39,3 +39,10 @@ _headers              same headers for Cloudflare Pages / Netlify
 ## Before you launch
 See `DATA_SOURCES.md`: confirm the right to publish the data, have a native speaker review the Amharic, and pick a licence for the code.
 - **Data tools** (`scripts/`): `convert_to_json.py` turns CSV/XLSX into JSON; `split_large_file.py` splits files over GitHub's 100 MB limit. Output goes to `raw_data/` (git-ignored). Only curated files listed in `.github/workflows/pages.yml` are published.
+
+## Updating the current season from the tracker workbook
+1. `pip install openpyxl` (once).
+2. `python3 scripts/import_tracker.py path/to/tracker.xlsx` converts Amharic club names, Ethiopian dates (2019 E.C.) and Ethiopian-clock kick-offs to English / Gregorian / Addis Ababa time, merges the matches into `data/matches.json`, rebuilds the 2026-27 table in `data/standings.json` and writes the clean copy to `data/tracker_2026_27.json`.
+3. Fix any scorer spelling in `scripts/name_overrides.json` (Amharic name -> English name) and run it again. Candidates are listed in `scripts/scorer_names_review.json`.
+4. `python3 scripts/validate_data.py` must say `errors: 0`. Then commit and push.
+Table order: points, goal difference, goals scored. Add `--dry` to preview without writing.

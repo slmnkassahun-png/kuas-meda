@@ -21,7 +21,8 @@ function matchRow(d, m, showDate = true) {
     done ? h("span", { class: "score", "aria-label": `${m.hg} – ${m.ag}` }, `${m.hg} – ${m.ag}`)
          : h("span", { class: "score pending" }, fmtTime(m.d) || t("vs")),
     h("span", { class: "team away" }, clubLink(d, m.a), badge(nm(d, m.a))),
-    showDate ? h("span", { class: "when" }, `${fmtDate(m.d)} · ${seasonLabel(m.s)}`) : null);
+    showDate ? h("span", { class: "when" }, `${fmtDate(m.d)} · ${seasonLabel(m.s)}`) : null,
+    Array.isArray(m.g) && m.g.length ? h("span", { class: "scorers" }, m.g.map((g) => `${g.p} ${g.m}'${g.t === "pen" ? " (pen)" : g.t === "og" ? " (og)" : ""}`).join(" · ")) : null);
 }
 
 function matchList(d, list, showDate = true) {
@@ -94,7 +95,7 @@ export function resultsView(d, q, nav) {
   const club = d.clubById.has(q.club) ? q.club : "";
   const limit = Math.max(PAGE, parseInt(q.n, 10) || PAGE);
   const go = (patch) => { const p = { season, club, ...patch }; nav(`#/results?season=${p.season}${p.club ? `&club=${p.club}` : ""}`); };
-  const list = d.matches.filter((m) => m.s === season && (!club || m.h === club || m.a === club)).sort((a, b) => b.d.localeCompare(a.d));
+  const list = d.matches.filter((m) => m.s === season && Number.isInteger(m.hg) && (!club || m.h === club || m.a === club)).sort((a, b) => b.d.localeCompare(a.d));
   const shown = list.slice(0, limit);
   const groups = new Map();
   for (const m of shown) { const k = dayKey(m.d); if (!groups.has(k)) groups.set(k, []); groups.get(k).push(m); }
