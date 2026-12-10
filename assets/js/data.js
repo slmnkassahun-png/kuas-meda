@@ -12,7 +12,7 @@ export async function loadData() {
 
   // Optional files: the site must still work if they are missing.
   const opt = async (f) => { try { const r = await fetch(`data/${f}.json`, { credentials: "omit", cache: "no-cache" }); return r.ok ? await r.json() : []; } catch { return []; } };
-  const [players, stadiums] = await Promise.all([opt("players"), opt("stadiums")]);
+  const [players, stadiums, squads] = await Promise.all([opt("players"), opt("stadiums"), opt("squads")]);
 
   const clubById = new Map(clubs.map((c) => [c.id, c]));
   const seasons = Object.keys(standings).sort();
@@ -26,7 +26,7 @@ export async function loadData() {
   }
   const titles = [...titleCount.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
 
-  return { players: Array.isArray(players) ? players : [], stadiums: Array.isArray(stadiums) ? stadiums : [], clubs, clubById, standings, seasons, matches, played, matchSeasons, champions, titles, meta,
+  return { squads: Array.isArray(squads) ? squads : [], players: Array.isArray(players) ? players : [], stadiums: Array.isArray(stadiums) ? stadiums : [], clubs, clubById, standings, seasons, matches, played, matchSeasons, champions, titles, meta,
     latestSeason: seasons[seasons.length - 1] };
 }
 

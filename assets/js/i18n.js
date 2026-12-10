@@ -48,7 +48,7 @@ const STR = {
   "about.title": ["About Kuas-Meda and its data", "ስለ ኳስ ሜዳ እና መረጃው"],
   footer: ["Kuas-Meda is an independent project. Not affiliated with the Ethiopian Football Federation or any club.", "ኳስ ሜዳ ራሱን የቻለ ፕሮጀክት ነው። ከኢትዮጵያ እግር ኳስ ፌዴሬሽንም ሆነ ከማንኛውም ክለብ ጋር ግንኙነት የለውም።"],
   "hub.eyebrow": ["Data centre", "የመረጃ ማዕከል"], "hub.empty": ["Awaiting verified data. Nothing has been added yet.", "የተረጋገጠ መረጃ በመጠበቅ ላይ። እስካሁን ምንም አልተጨመረም።"],
-  "players.search": ["Search player", "ተጫዋች ፈልግ"], "players.note": ["Squad data for {club} only ({n} players). More clubs are added as verified data arrives.", "የ{club} ስብስብ መረጃ ብቻ ({n} ተጫዋቾች)። የተረጋገጠ መረጃ ሲደርስ ተጨማሪ ክለቦች ይጨመራሉ።"],
+  "players.search": ["Search player", "ተጫዋች ፈልግ"], "players.note": ["Detailed season records for {club} only ({n} players). More clubs are added as verified data arrives.", "የ{club} ስብስብ መረጃ ብቻ ({n} ተጫዋቾች)። የተረጋገጠ መረጃ ሲደርስ ተጨማሪ ክለቦች ይጨመራሉ።"],
   allseasons: ["All seasons", "ሁሉም ዘመናት"],
   "col.player": ["Player", "ተጫዋች"], "col.num": ["No.", "ቁ."], "col.posi": ["Position", "ቦታ"], "col.nat": ["Nationality", "ዜግነት"], "col.age": ["Age", "ዕድሜ"], "col.ht": ["Height", "ቁመት"], "col.val": ["Value", "ዋጋ"], "col.mp": ["Apps", "ጨዋታ"], "col.goals": ["Goals", "ግቦች"],
   manual: ["Manual entry", "በእጅ የገባ"], "f.add": ["Add", "ጨምር"], "f.remove": ["Remove", "አስወግድ"], "f.source": ["Source", "ምንጭ"], "f.player": ["Player", "ተጫዋች"],
@@ -61,6 +61,9 @@ const STR = {
   "hm.title": ["Pitch heatmap", "የሜዳ ሂትማፕ"], "hm.help": ["Choose a player and an event, then click the pitch to log a point. Points are saved only in this browser.", "ተጫዋች እና ክስተት ይምረጡ፣ ከዚያ ሜዳው ላይ ይጫኑ። ነጥቦቹ በዚህ አሳሽ ውስጥ ብቻ ይቀመጣሉ።"],
   "hm.event": ["Event", "ክስተት"], "hm.events": ["{n} points", "{n} ነጥቦች"], "hm.clear": ["Clear player", "አጽዳ"],
   "ev.touch": ["Touch", "ንክኪ"], "ev.shot": ["Shot", "ምት"], "ev.keypass": ["Key pass", "ቁልፍ ኳስ"], "ev.recovery": ["Recovery", "ኳስ ማስመለስ"],
+  "players.squads": ["Current squads", "የአሁን ስብስቦች"], "players.seasons": ["Season-by-season record", "በየውድድር ዘመኑ መዝገብ"], "players.count": ["{n} players", "{n} ተጫዋቾች"],
+  "players.intro": ["Players of the 18 Premier League clubs. Squads can change during the transfer window.", "የ18ቱ ፕሪሚየር ሊግ ክለቦች ተጫዋቾች። ስብስቦች በዝውውር መስኮት ሊቀየሩ ይችላሉ።"],
+  allpos: ["All positions", "ሁሉም ቦታዎች"], "pos.goalkeeper": ["Goalkeeper", "ግብ ጠባቂ"], "pos.defender": ["Defender", "ተከላካይ"], "pos.midfielder": ["Midfielder", "አማካይ"], "pos.forward": ["Forward", "አጥቂ"],
   dataasof: ["Data built {date}", "መረጃው የተዘጋጀው {date}"],
 };
 

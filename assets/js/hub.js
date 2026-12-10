@@ -46,9 +46,27 @@ const cellsLeft = (cells) => cells.map((c, i) => h("td", { class: i === 0 ? "l" 
 
 // ---------- Players ----------
 export function playersView(d) {
+  // 1) Current squads of the 18 clubs
+  const clubName = (id) => d.clubById.get(id)?.name || id;
+  const clubIds = [...new Set(d.squads.map((p) => p.c))].sort((a, b) => clubName(a).localeCompare(clubName(b)));
+  const POS = ["Goalkeeper", "Defender", "Midfielder", "Forward"];
+  const sq = input("sq-q", t("players.search"));
+  const sqClub = selectEl("sq-c", [["", t("allclubs")], ...clubIds.map((c) => [c, clubName(c)])], "");
+  const sqPos = selectEl("sq-p", [["", t("allpos")], ...POS.map((x) => [x, t(`pos.${x.toLowerCase()}`)])], "");
+  const sqList = h("div");
+  const drawSq = () => {
+    const q = val("sq-q").toLowerCase(), c = val("sq-c"), po = val("sq-p");
+    const rows = d.squads.filter((p) => (!c || p.c === c) && (!po || p.pos === po) && (!q || p.n.toLowerCase().includes(q)));
+    sqList.replaceChildren(h("p", { class: "muted", "aria-live": "polite" }, t("players.count", { n: rows.length })),
+      rows.length ? table([t("col.player"), t("club"), t("col.posi"), t("col.num")],
+        rows.slice(0, 300).map((p) => h("tr", null, cellsLeft([p.n, clubName(p.c), p.pos ? t(`pos.${p.pos.toLowerCase()}`) : "", p.num]))), t("nav.players"))
+        : h("p", { class: "muted" }, t("nomatches")));
+  };
+  sq.addEventListener("input", drawSq); sqClub.addEventListener("change", drawSq); sqPos.addEventListener("change", drawSq);
+
+  // 2) Season-by-season record (one club so far)
   const seasons = [...new Set(d.players.map((p) => p.s))].sort().reverse();
   const clubsIn = [...new Set(d.players.map((p) => p.club))];
-  const out = h("div", { id: "players-body" });
   const search = input("pl-q", t("players.search"));
   const seasonSel = selectEl("pl-s", [["", t("allseasons")], ...seasons.map((x) => [x, x.replace("-", "/")])], "");
   const list = h("div");
@@ -61,11 +79,14 @@ export function playersView(d) {
       : h("p", { class: "muted" }, t("nomatches")));
   };
   search.addEventListener("input", draw); seasonSel.addEventListener("change", draw);
-  out.append(h("div", { class: "filters" }, field(t("players.search"), search), field(t("season"), seasonSel)), list);
-  queueMicrotask(draw);
   const names = new Set(d.players.map((p) => p.n)).size;
   const clubLabel = clubsIn.length === 1 ? clubsIn[0] : `${clubsIn.length}`;
-  return hubShell("players", t("players.note", { club: clubLabel, n: names }), out);
+  const body = h("div", null,
+    d.squads.length ? h("section", null, h("h2", null, t("players.squads")), h("div", { class: "filters" }, field(t("players.search"), sq), field(t("club"), sqClub), field(t("col.posi"), sqPos)), sqList) : null,
+    d.players.length ? h("section", null, h("h2", null, t("players.seasons")), h("p", { class: "muted" }, t("players.note", { club: clubLabel, n: names })),
+      h("div", { class: "filters" }, field(t("players.search"), search), field(t("season"), seasonSel)), list) : null);
+  queueMicrotask(() => { if (d.squads.length) drawSq(); if (d.players.length) draw(); });
+  return hubShell("players", t("players.intro"), body);
 }
 
 // ---------- Career ----------
