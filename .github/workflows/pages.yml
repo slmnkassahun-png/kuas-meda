@@ -44,7 +44,7 @@ jobs:
           cp index.html 404.html robots.txt sitemap.xml manifest.webmanifest _headers _site/
           cp -r assets _site/
           mkdir -p _site/data
-          for f in clubs standings matches champions meta players stadiums; do cp "data/$f.json" _site/data/; done
+          for f in clubs standings matches champions meta players stadiums squads; do cp "data/$f.json" _site/data/; done
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site
