@@ -63,6 +63,7 @@ const STR = {
   "ev.touch": ["Touch", "ንክኪ"], "ev.shot": ["Shot", "ምት"], "ev.keypass": ["Key pass", "ቁልፍ ኳስ"], "ev.recovery": ["Recovery", "ኳስ ማስመለስ"],
   "players.squads": ["Current squads", "የአሁን ስብስቦች"], "players.seasons": ["Season-by-season record", "በየውድድር ዘመኑ መዝገብ"], "players.count": ["{n} players", "{n} ተጫዋቾች"],
   "players.intro": ["Players of the 18 Premier League clubs. Squads can change during the transfer window.", "የ18ቱ ፕሪሚየር ሊግ ክለቦች ተጫዋቾች። ስብስቦች በዝውውር መስኮት ሊቀየሩ ይችላሉ።"],
+  "players.squadnote": ["Squads show each player\u2019s last recorded club and may not include recent transfers.", "ስብስቦች የተጫዋቹን የመጨረሻ የተመዘገበ ክለብ ያሳያሉ፤ የቅርብ ጊዜ ዝውውሮችን ላያካትቱ ይችላሉ።"],
   allpos: ["All positions", "ሁሉም ቦታዎች"], "pos.goalkeeper": ["Goalkeeper", "ግብ ጠባቂ"], "pos.defender": ["Defender", "ተከላካይ"], "pos.midfielder": ["Midfielder", "አማካይ"], "pos.forward": ["Forward", "አጥቂ"],
   dataasof: ["Data built {date}", "መረጃው የተዘጋጀው {date}"],
 };

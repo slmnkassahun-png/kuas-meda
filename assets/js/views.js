@@ -157,7 +157,22 @@ export function clubView(d, id) {
     rows.length ? h("section", null, h("h2", null, t("club.seasontable")),
       h("div", { class: "table-wrap", role: "region", tabindex: 0, "aria-label": t("club.seasontable") }, h("table", null,
         h("thead", null, h("tr", null, h("th", { scope: "col", class: "l" }, t("season")), ["pos", "p", "w", "d", "l", "pts"].map((k) => h("th", { scope: "col", title: t(`col.${k}.f`) }, t(`col.${k}`))))),
-        h("tbody", null, seasonRows)))) : null);
+        h("tbody", null, seasonRows)))) : null,
+    squadSection(d, id));
+}
+
+const POS_ORDER = ["Goalkeeper", "Defender", "Midfielder", "Forward"];
+function squadSection(d, id) {
+  const list = (d.squads || []).filter((p) => p.c === id);
+  if (!list.length) return null;
+  const rank = (p) => { const i = POS_ORDER.indexOf(p.pos); return i < 0 ? 9 : i; };
+  list.sort((a, b) => rank(a) - rank(b) || (a.num ?? 999) - (b.num ?? 999) || a.n.localeCompare(b.n));
+  const rows = list.map((p) => h("tr", null, h("td", { class: "l" }, p.n), h("td", null, p.pos ? t(`pos.${p.pos.toLowerCase()}`) : "—"), h("td", null, p.num ?? "—")));
+  return h("section", null, h("h2", null, `${t("players.squads")} (${list.length})`),
+    h("div", { class: "table-wrap", role: "region", tabindex: 0, "aria-label": t("players.squads") }, h("table", null,
+      h("thead", null, h("tr", null, h("th", { scope: "col", class: "l" }, t("col.player")), h("th", { scope: "col" }, t("col.posi")), h("th", { scope: "col" }, t("col.num")))),
+      h("tbody", null, rows))),
+    h("p", { class: "muted" }, t("players.squadnote")));
 }
 
 export function compareView(d, q, nav) {
