@@ -259,4 +259,5 @@ def main():
     meta["built"] = datetime.date.today().isoformat(); meta["matches"] = len(matches)
     (DATA / "meta.json").write_text(json.dumps(meta, indent=1), encoding="utf-8")
 
-main()
+if __name__ == "__main__":
+    main()

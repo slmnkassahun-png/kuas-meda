@@ -50,7 +50,7 @@ const STR = {
   "hub.eyebrow": ["Data centre", "የመረጃ ማዕከል"], "hub.empty": ["Awaiting verified data. Nothing has been added yet.", "የተረጋገጠ መረጃ በመጠበቅ ላይ። እስካሁን ምንም አልተጨመረም።"],
   "players.search": ["Search player", "ተጫዋች ፈልግ"], "players.note": ["Detailed season records for {club} only ({n} players). More clubs are added as verified data arrives.", "የ{club} ስብስብ መረጃ ብቻ ({n} ተጫዋቾች)። የተረጋገጠ መረጃ ሲደርስ ተጨማሪ ክለቦች ይጨመራሉ።"],
   allseasons: ["All seasons", "ሁሉም ዘመናት"],
-  "col.player": ["Player", "ተጫዋች"], "col.num": ["No.", "ቁ."], "col.posi": ["Position", "ቦታ"], "col.nat": ["Nationality", "ዜግነት"], "col.age": ["Age", "ዕድሜ"], "col.ht": ["Height", "ቁመት"], "col.val": ["Value", "ዋጋ"], "col.mp": ["Apps", "ጨዋታ"], "col.goals": ["Goals", "ግቦች"],
+  "col.player": ["Player", "ተጫዋች"], "col.num": ["No.", "ቁ."], "col.posi": ["Position", "ቦታ"], "col.nat": ["Nationality", "ዜግነት"], "col.age": ["Age", "ዕድሜ"], "col.ht": ["Height", "ቁመት"], "col.val": ["Value", "ዋጋ"], "col.mp": ["Apps", "ጨዋታ"], "col.goals": ["Goals", "ግቦች"], "col.min": ["Min", "ደቂቃ"], "col.yc": ["YC", "ቢጫ"], "col.rc": ["RC", "ቀይ"], "players.top": ["Top scorers", "ከፍተኛ ግብ አግቢዎች"], "players.pen": ["of which penalties", "ከዚህ ውስጥ ፍጹም ቅጣት ምት"],
   manual: ["Manual entry", "በእጅ የገባ"], "f.add": ["Add", "ጨምር"], "f.remove": ["Remove", "አስወግድ"], "f.source": ["Source", "ምንጭ"], "f.player": ["Player", "ተጫዋች"],
   "f.from": ["From", "ከ"], "f.to": ["To", "ወደ"], "f.status": ["Status", "ሁኔታ"], "f.allstatus": ["All statuses", "ሁሉም ሁኔታዎች"], "f.club.filter": ["Filter by club", "በክለብ አጣራ"],
   "f.venue": ["Stadium", "ስታዲየም"], "f.city": ["City", "ከተማ"], "f.capacity": ["Capacity", "አቅም"], "f.surface": ["Surface", "ሜዳ"],
@@ -63,7 +63,7 @@ const STR = {
   "ev.touch": ["Touch", "ንክኪ"], "ev.shot": ["Shot", "ምት"], "ev.keypass": ["Key pass", "ቁልፍ ኳስ"], "ev.recovery": ["Recovery", "ኳስ ማስመለስ"],
   "players.squads": ["Current squads", "የአሁን ስብስቦች"], "players.seasons": ["Season-by-season record", "በየውድድር ዘመኑ መዝገብ"], "players.count": ["{n} players", "{n} ተጫዋቾች"],
   "players.intro": ["Players of the 18 Premier League clubs. Squads can change during the transfer window.", "የ18ቱ ፕሪሚየር ሊግ ክለቦች ተጫዋቾች። ስብስቦች በዝውውር መስኮት ሊቀየሩ ይችላሉ።"],
-  "players.squadnote": ["Squads show each player\u2019s last recorded club and may not include recent transfers.", "ስብስቦች የተጫዋቹን የመጨረሻ የተመዘገበ ክለብ ያሳያሉ፤ የቅርብ ጊዜ ዝውውሮችን ላያካትቱ ይችላሉ።"],
+  "players.squadnote": ["Squad lists, appearances, minutes, cards and goals come from the 2026/27 player tracker and are updated as matches are added. Names are transliterated from Amharic and may need correction. Some minute counts are unavailable.", "የስብስብ ዝርዝር፣ ጨዋታዎች፣ ደቂቃዎች፣ ካርዶችና ግቦች ከ2019 የተጫዋቾች መከታተያ የተወሰዱ ሲሆን ጨዋታዎች ሲጨመሩ ይዘምናሉ። ስሞች ከአማርኛ የተፃፉ ስለሆኑ ማስተካከያ ሊያስፈልጋቸው ይችላል። አንዳንድ የደቂቃ ቁጥሮች የሉም።"],
   allpos: ["All positions", "ሁሉም ቦታዎች"], "pos.goalkeeper": ["Goalkeeper", "ግብ ጠባቂ"], "pos.defender": ["Defender", "ተከላካይ"], "pos.midfielder": ["Midfielder", "አማካይ"], "pos.forward": ["Forward", "አጥቂ"],
   dataasof: ["Data built {date}", "መረጃው የተዘጋጀው {date}"],
 };

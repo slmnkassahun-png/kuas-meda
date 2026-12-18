@@ -167,10 +167,10 @@ function squadSection(d, id) {
   if (!list.length) return null;
   const rank = (p) => { const i = POS_ORDER.indexOf(p.pos); return i < 0 ? 9 : i; };
   list.sort((a, b) => rank(a) - rank(b) || (a.num ?? 999) - (b.num ?? 999) || a.n.localeCompare(b.n));
-  const rows = list.map((p) => h("tr", null, h("td", { class: "l" }, p.n), h("td", null, p.pos ? t(`pos.${p.pos.toLowerCase()}`) : "—"), h("td", null, p.num ?? "—")));
+  const rows = list.map((p) => h("tr", null, h("td", { class: "l" }, p.n), h("td", null, p.pos ? t(`pos.${p.pos.toLowerCase()}`) : "—"), h("td", null, p.num ?? "—"), h("td", null, p.ap ?? "—"), h("td", null, p.min ?? "—"), h("td", null, p.g ?? 0), h("td", null, p.y ?? 0), h("td", null, p.r ?? 0)));
   return h("section", null, h("h2", null, `${t("players.squads")} (${list.length})`),
     h("div", { class: "table-wrap", role: "region", tabindex: 0, "aria-label": t("players.squads") }, h("table", null,
-      h("thead", null, h("tr", null, h("th", { scope: "col", class: "l" }, t("col.player")), h("th", { scope: "col" }, t("col.posi")), h("th", { scope: "col" }, t("col.num")))),
+      h("thead", null, h("tr", null, h("th", { scope: "col", class: "l" }, t("col.player")), h("th", { scope: "col" }, t("col.posi")), h("th", { scope: "col" }, t("col.num")), ...["col.mp", "col.min", "col.goals", "col.yc", "col.rc"].map((k) => h("th", { scope: "col" }, t(k))))),
       h("tbody", null, rows))),
     h("p", { class: "muted" }, t("players.squadnote")));
 }
