@@ -11,3 +11,6 @@ data/ethiopian_premier_league_standings.json
 *.csv
 *.zip
 .DS_Store
+
+# Private working folder: never commit
+clear data/
