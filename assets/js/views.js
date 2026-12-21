@@ -43,7 +43,7 @@ function matchRow(d, m, showDate = true) {
   return h("li", { class: "match" },
     h("span", { class: "team" }, badge(nm(d, m.h)), clubLink(d, m.h)),
     done ? h("span", { class: "score", "aria-label": `${m.hg} – ${m.ag}` }, `${m.hg} – ${m.ag}`)
-         : h("span", { class: "score pending" }, fmtTime(m.d) || t("vs")),
+         : h("span", { class: "score pending" }, Date.parse(m.d) < Date.now() - 3 * 3600000 ? t("pending") : (fmtTime(m.d) || t("vs"))),
     h("span", { class: "team away" }, clubLink(d, m.a), badge(nm(d, m.a))),
     showDate ? h("span", { class: "when" }, `${fmtDate(m.d)} · ${seasonLabel(m.s)}`) : null,
     Array.isArray(m.g) && m.g.length ? h("span", { class: "scorers" }, m.g.map((g) => `${g.p} ${g.m}'${g.t === "pen" ? " (pen)" : g.t === "og" ? " (og)" : ""}`).join(" · ")) : null);
@@ -111,18 +111,15 @@ export function home(d) {
     for (const m of mw.list) { const k = dayKey(m.d); if (!groups.has(k)) groups.set(k, []); groups.get(k).push(m); }
     centre = h("section", { class: "card centre" },
       h("div", { class: "centre-head" }, h("h2", null, `${t("mw.title", { n: mw.week })} · ${seasonLabel(latest)}`), cd),
-      [...groups.values()].map((ms) => [h("h3", { class: "day" }, fmtDate(ms[0].d)), h("ul", { class: "matches flat" }, ms.map((m) => matchRow(d, m, false)))]),
+      h("div", { class: "mw-days" }, [...groups.values()].map((ms) => h("div", { class: "dayblock" }, h("h3", { class: "day" }, fmtDate(ms[0].d)), h("ul", { class: "matches flat" }, ms.map((m) => matchRow(d, m, false)))))),
       mw.postponed.length ? [h("h3", { class: "day" }, t("mw.postponed")), h("ul", { class: "matches flat" }, mw.postponed.map((m) => matchRow(d, m, true)))] : null,
       h("p", null, link(`#/results?season=${latest}`, t("mw.link"))));
   }
 
   return h("div", null,
-    h("section", { class: "hero" },
-      h("p", { class: "eyebrow" }, t("hero.eyebrow")),
-      h("h1", null, t("tagline")),
-      h("p", null, t("hero.text")),
-      lastDate ? h("p", { class: "stamp" }, t("updated", { date: fmtDate(lastDate) })) : null,
-      h("div", { class: "hero-actions" }, link("#/table", t("hero.table"), "btn"), link("#/results", t("hero.results"), "btn ghost"))),
+    h("section", { class: "masthead" },
+      h("div", null, h("p", { class: "eyebrow" }, t("hero.eyebrow")), h("h1", null, t("tagline"))),
+      lastDate ? h("p", { class: "stamp" }, t("updated", { date: fmtDate(lastDate) })) : null),
     centre,
     h("div", { class: "grid cols-2" },
       h("section", { class: "card" }, h("div", { class: "card-head" }, h("h2", null, `${t("leaders")} · ${seasonLabel(latest)}`), shareBtn(d, "table")),

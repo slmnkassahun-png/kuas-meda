@@ -1,4 +1,4 @@
-import { h, clear, logoMark } from "./dom.js";
+import { h, s, clear, logoMark } from "./dom.js";
 import { t, initLang, setLang, getLang, LANGS } from "./i18n.js";
 import { loadData } from "./data.js";
 import * as V from "./views.js";
@@ -23,6 +23,10 @@ function parseHash() {
 }
 const nav = (hash) => { if (location.hash === hash) render(); else location.hash = hash; };
 
+const icon = (...kids) => s("svg", { viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", "stroke-width": 2, "stroke-linecap": "round", "stroke-linejoin": "round", "aria-hidden": "true", focusable: "false" }, ...kids);
+const searchIcon = () => icon(s("circle", { cx: 11, cy: 11, r: 7 }), s("line", { x1: 16.5, y1: 16.5, x2: 21, y2: 21 }));
+const themeIcon = () => icon(s("circle", { cx: 12, cy: 12, r: 9 }), s("path", { d: "M12 3a9 9 0 0 1 0 18z", fill: "currentColor" }));
+
 function chrome() {
   const { parts } = parseHash();
   const current = parts[0] || "";
@@ -32,16 +36,16 @@ function chrome() {
   clear(toolsEl);
   const next = getLang() === "en" ? "am" : "en";
   toolsEl.append(
-    h("a", { class: "btn-icon", href: "#/search", title: `${t("search")} (/)`, "aria-label": t("search") }, "⌕"),
+    h("a", { class: "btn-icon", href: "#/search", title: `${t("search")} (/)`, "aria-label": t("search") }, searchIcon()),
     h("button", { class: "btn-icon", type: "button", title: t("lang"), "aria-label": `${t("lang")}: ${LANGS[next]}`, onclick: () => { setLang(next); render(); } }, LANGS[next]),
-    h("button", { class: "btn-icon", type: "button", title: t("theme"), "aria-label": t("theme"), onclick: toggleTheme }, "◐"));
+    h("button", { class: "btn-icon", type: "button", title: t("theme"), "aria-label": t("theme"), onclick: toggleTheme }, themeIcon()));
   clear(footEl);
   footEl.append(h("span", null, t("footer")), h("span", null, h("a", { href: "#/compare" }, t("nav.compare")), " · ", h("a", { href: "#/history" }, t("nav.history")), " · ", h("a", { href: "#/about" }, t("nav.about")), " · © Kuas-Meda"));
   document.querySelector(".skip").textContent = t("skip");
 }
 
 function toggleTheme() {
-  const cur = document.documentElement.dataset.theme || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+  const cur = document.documentElement.dataset.theme || "light";
   const next = cur === "dark" ? "light" : "dark";
   document.documentElement.dataset.theme = next;
   try { localStorage.setItem("km-theme", next); } catch { /* ignore */ }

@@ -48,7 +48,7 @@ const STR = {
   inprogress: ["Season in progress.", "ውድድር ዘመኑ በመካሄድ ላይ ነው።"],
   tablenote: ["Some earlier seasons are snapshots and may not show the final matchday.", "አንዳንድ ቀደምት ዘመናት የመጨረሻውን ሳምንት ላያሳዩ ይችላሉ።"],
   more: ["Show more", "ተጨማሪ አሳይ"], nomatches: ["No matches found for this selection.", "ለዚህ ምርጫ ምንም ጨዋታ አልተገኘም።"],
-  vs: ["vs", "ከ"], tbc: ["Not played", "አልተጫወቱም"],
+  vs: ["vs", "ከ"], pending: ["Pending", "ይጠበቃል"], tbc: ["Not played", "አልተጫወቱም"],
   "clubs.title": ["Clubs", "ክለቦች"], "clubs.current": ["2026/27 Premier League clubs", "የ2026/27 ፕሪሚየር ሊግ ክለቦች"],
   "clubs.former": ["Former and other clubs in the records", "በመዝገቡ ውስጥ ያሉ የቀድሞና ሌሎች ክለቦች"],
   "club.record": ["All-time record in the data", "በመረጃው ውስጥ ያለ አጠቃላይ ውጤት"], "club.seasons": ["League positions by season", "በየውድድር ዘመኑ የሊግ ደረጃ"],

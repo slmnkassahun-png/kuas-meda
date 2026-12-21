@@ -1,43 +1,45 @@
 /* Kuas-Meda stylesheet. No inline styles are used anywhere, so the CSP can forbid them. */
+/* Palette: light "sports newspaper" by default. Dark only when the visitor picks it with the toggle. */
 :root {
-  --green: #0b5d3b;
+  color-scheme: light;
+  --green: #0a5c36;
   --green-2: #0e7348;
   --gold: #f2b705;
-  --red: #d7263d;
-  --ink: #10231a;
-  --chalk: #f5f3ea;
-  --bg: #f5f3ea;
+  --gold-ink: #7a5a00;
+  --red: #c8102e;
+  --ink: #111915;
+  --chalk: #ffffff;
+  --bg: #ffffff;
   --surface: #ffffff;
-  --surface-2: #ecebe0;
-  --text: #10231a;
-  --muted: #55655c;
-  --line: #d9d6c6;
-  --accent: #0b5d3b;
+  --surface-2: #f3f5f2;
+  --text: #111915;
+  --muted: #566159;
+  --line: #e0e5df;
+  --accent: #0a5c36;
   --on-accent: #ffffff;
-  --link: #0b5d3b;
+  --link: #0a5c36;
   --win: #0e7348;
-  --loss: #d7263d;
-  --shadow: 0 1px 2px rgb(16 35 26 / 8%), 0 8px 24px rgb(16 35 26 / 6%);
-  --radius: 14px;
+  --loss: #c8102e;
+  --score-bg: #111915;
+  --score-fg: #ffffff;
+  --header-bg: #ffffff;
+  --shadow: none;
+  --radius: 6px;
+  --serif: Georgia, "Times New Roman", "Noto Serif Ethiopic", "Nyala", "Abyssinica SIL", serif;
   --font: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", "Noto Sans Ethiopic", "Nyala", "Abyssinica SIL", sans-serif;
 }
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --bg: #0a1a13; --surface: #11261c; --surface-2: #17342a; --text: #f1f0e6; --muted: #a3b5aa;
-    --line: #25443a; --accent: #f2b705; --on-accent: #10231a; --link: #f2b705; --win: #4cc38a; --loss: #ff6b7e;
-    --shadow: 0 1px 2px rgb(0 0 0 / 30%), 0 8px 24px rgb(0 0 0 / 30%);
-  }
-}
 :root[data-theme="dark"] {
-  --bg: #0a1a13; --surface: #11261c; --surface-2: #17342a; --text: #f1f0e6; --muted: #a3b5aa;
-  --line: #25443a; --accent: #f2b705; --on-accent: #10231a; --link: #f2b705; --win: #4cc38a; --loss: #ff6b7e;
-  --shadow: 0 1px 2px rgb(0 0 0 / 30%), 0 8px 24px rgb(0 0 0 / 30%);
+  color-scheme: dark;
+  --bg: #0d1512; --surface: #141f1a; --surface-2: #1b2822; --text: #edf1ee; --muted: #9fb0a6;
+  --line: #2a3a33; --accent: #f2b705; --on-accent: #111915; --link: #f2b705; --win: #4cc38a; --loss: #ff6b7e;
+  --score-bg: #edf1ee; --score-fg: #111915; --header-bg: #141f1a; --gold-ink: #f2b705;
 }
 
 * { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
 body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.55 var(--font); min-height: 100vh; display: flex; flex-direction: column; }
 h1, h2, h3 { line-height: 1.2; margin: 0 0 .5em; letter-spacing: -0.01em; }
+h1 { font-family: var(--serif); }
 h1 { font-size: clamp(1.8rem, 4vw, 2.6rem); font-weight: 800; }
 h2 { font-size: 1.35rem; font-weight: 750; }
 h3 { font-size: 1.05rem; font-weight: 700; }
@@ -276,3 +278,100 @@ td.l a, td a[href^="#/player"] { color: var(--text); text-decoration: none; font
 td.l a:hover, td a[href^="#/player"]:hover { text-decoration: underline; }
 .offline { background: var(--gold); color: var(--ink); text-align: center; padding: 6px 12px; font-weight: 700; font-size: .9rem; }
 .offline[hidden] { display: none; }
+
+
+/* ======== Redesign v2: light, flat, newspaper-style ======== */
+body { background: var(--bg); }
+
+/* Header: white bar under an Ethiopian-flag stripe */
+.site-header { background: var(--header-bg); color: var(--text); border-bottom: 1px solid var(--line); box-shadow: none; }
+.site-header::before { content: ""; display: block; height: 4px; background: linear-gradient(90deg, #078930 0 33.34%, #fcdd09 0 66.67%, #da121a 0); }
+.bar { gap: 8px 20px; padding: 0; min-height: 62px; flex-wrap: nowrap; }
+.brand { color: var(--text); padding: 8px 0; }
+.brand-name { font-family: var(--serif); font-size: 1.35rem; font-weight: 700; color: var(--green); letter-spacing: -0.02em; }
+:root[data-theme="dark"] .brand-name { color: var(--text); }
+.brand-am { color: var(--gold-ink); font-weight: 700; }
+.nav { gap: 0; align-self: stretch; flex-wrap: nowrap; }
+.nav a { display: flex; align-items: center; padding: 0 13px; border-radius: 0; color: var(--text); font-size: .93rem; font-weight: 650; border-bottom: 3px solid transparent; margin-bottom: -1px; }
+.nav a:hover { background: var(--surface-2); }
+.nav a[aria-current="page"] { background: none; color: var(--accent); border-bottom-color: var(--accent); }
+.tools { gap: 6px; }
+.btn-icon { display: inline-grid; place-items: center; min-width: 38px; height: 38px; padding: 0 10px; background: var(--surface); color: var(--text); border: 1px solid var(--line); border-radius: var(--radius); font-weight: 700; font-size: .85rem; text-decoration: none; }
+.btn-icon:hover { background: var(--surface-2); border-color: var(--muted); }
+.btn-icon svg { width: 18px; height: 18px; display: block; }
+
+main { padding: 24px 0 56px; }
+
+/* Masthead (replaces the big hero) */
+.masthead { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 8px 24px; padding: 4px 0 18px; margin-bottom: 20px; border-bottom: 2px solid var(--ink); }
+:root[data-theme="dark"] .masthead { border-bottom-color: var(--line); }
+.masthead .eyebrow { color: var(--gold-ink); font-weight: 800; letter-spacing: .08em; text-transform: uppercase; font-size: .76rem; margin: 0 0 4px; }
+.masthead h1 { margin: 0; font-size: clamp(1.6rem, 3.6vw, 2.3rem); }
+.masthead .stamp { margin: 0; font-size: .85rem; color: var(--muted); border: 1px solid var(--line); border-radius: 999px; padding: 3px 12px; background: var(--surface); }
+
+/* Cards: flat, thin border, green rule on top */
+.card, .tile, .results-list, .matches, .table-wrap, .club-card, .notice { box-shadow: none; }
+.card { border-radius: var(--radius); border-top: 3px solid var(--green); padding: 16px 18px; }
+:root[data-theme="dark"] .card { border-top-color: var(--accent); }
+.card h2, .card-head h2 { font-size: .95rem; font-weight: 800; letter-spacing: .05em; text-transform: uppercase; }
+.card.centre { border-top-color: var(--gold); }
+.tile { border-radius: var(--radius); }
+.tile b { font-family: var(--serif); font-weight: 700; }
+.btn { background: var(--green); color: #fff; }
+:root[data-theme="dark"] .btn { background: var(--gold); color: var(--ink); }
+.btn.outline { background: transparent; color: var(--link); }
+.countdown { background: #fff7d6; color: var(--gold-ink); border: 1px solid #f1dd8a; }
+:root[data-theme="dark"] .countdown { background: var(--surface-2); color: var(--gold); border-color: var(--line); }
+
+/* Matchweek: days side by side on wide screens */
+.mw-days { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr)); gap: 0 28px; }
+.centre .day { margin: 14px 0 6px; }
+
+/* Match rows */
+.match .team a { white-space: normal; font-weight: 650; }
+.match:hover { background: var(--surface-2); }
+.score { background: var(--score-bg); color: var(--score-fg); border-radius: 4px; min-width: 58px; padding: 3px 10px; font-size: .95rem; }
+.score.pending { background: transparent; color: var(--muted); border: 1px solid var(--line); font-weight: 650; font-size: .8rem; }
+
+/* Tables */
+.table-wrap { border-radius: var(--radius); }
+thead th { background: var(--surface); color: var(--muted); border-bottom: 2px solid var(--ink); position: sticky; top: 0; }
+:root[data-theme="dark"] thead th { border-bottom-color: var(--line); }
+tbody tr { border-top: 1px solid var(--line); }
+tbody tr:hover { background: var(--surface-2); }
+tr.champ { background: #fffbea; }
+:root[data-theme="dark"] tr.champ { background: var(--surface-2); }
+td.pts { font-size: 1.02rem; color: var(--text); }
+.f { border-radius: 4px; }
+
+/* Footer */
+.site-footer { background: var(--surface-2); color: var(--muted); border-top: 1px solid var(--line); }
+.site-footer a { color: var(--link); }
+
+/* Club and player heroes keep their club colour, with tighter corners */
+.club-hero { border-radius: var(--radius); }
+
+/* Phones */
+@media (max-width: 900px) {
+  .bar { flex-wrap: wrap; }
+  .nav { order: 3; width: 100%; overflow-x: auto; border-top: 1px solid var(--line); }
+  .nav a { height: 44px; white-space: nowrap; }
+}
+@media (max-width: 640px) {
+  .site-header { position: static; }
+  .bar { min-height: 0; flex-wrap: nowrap; }
+  /* Bottom tab bar */
+  .nav { background: var(--surface); border-top: 1px solid var(--line); box-shadow: 0 -4px 14px rgb(0 0 0 / 8%); padding: 0 4px env(safe-area-inset-bottom); overflow: visible; }
+  .nav a { flex: 1; flex-direction: column; justify-content: center; height: 56px; padding: 0 2px; margin: 0; font-size: .74rem; color: var(--muted); border-bottom: 0; border-top: 3px solid transparent; }
+  .nav a[aria-current="page"] { color: var(--accent); border-top-color: var(--accent); background: none; }
+  .masthead { padding-bottom: 14px; margin-bottom: 16px; }
+  .card { padding: 14px; }
+  /* Match rows: teams stacked on the left, score on the right, full names never cut off */
+  .match { grid-template-columns: 1fr auto; grid-template-areas: "h s" "a s" "w w" "g g"; gap: 6px 12px; }
+  .match .team:not(.away) { grid-area: h; }
+  .match .team.away { grid-area: a; flex-direction: row-reverse; justify-content: flex-end; text-align: left; }
+  .match .score { grid-area: s; align-self: center; }
+  .match .when { grid-area: w; }
+  .match .scorers { grid-area: g; }
+}
+@media print { .site-header::before { display: none; } }
