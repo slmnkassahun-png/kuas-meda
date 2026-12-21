@@ -10,6 +10,7 @@ const toolsEl = document.getElementById("tools");
 const footEl = document.getElementById("foot");
 let data = null;
 
+const CORE = new Set(["home", "table", "results", "clubs", "players"]);
 const ROUTES = [["home", ""], ["table", "table"], ["results", "results"], ["clubs", "clubs"], ["compare", "compare"], ["history", "history"], ["players", "players"], ["about", "about"]];
 
 function parseHash() {
@@ -27,14 +28,14 @@ function chrome() {
   const current = parts[0] || "";
   const active = parts[0] === "club" ? "clubs" : current;
   clear(navEl);
-  for (const [key, path] of ROUTES) navEl.append(h("a", { href: `#/${path}`, "aria-current": active === path ? "page" : null }, t(`nav.${key}`)));
+  for (const [key, path] of ROUTES) navEl.append(h("a", { href: `#/${path}`, class: CORE.has(key) ? "core" : "extra", "aria-current": active === path ? "page" : null }, t(`nav.${key}`)));
   clear(toolsEl);
   const next = getLang() === "en" ? "am" : "en";
   toolsEl.append(
     h("button", { class: "btn-icon", type: "button", title: t("lang"), "aria-label": `${t("lang")}: ${LANGS[next]}`, onclick: () => { setLang(next); render(); } }, LANGS[next]),
     h("button", { class: "btn-icon", type: "button", title: t("theme"), "aria-label": t("theme"), onclick: toggleTheme }, "◐"));
   clear(footEl);
-  footEl.append(h("span", null, t("footer")), h("span", null, h("a", { href: "#/about" }, t("nav.about")), " · © Kuas-Meda"));
+  footEl.append(h("span", null, t("footer")), h("span", null, h("a", { href: "#/compare" }, t("nav.compare")), " · ", h("a", { href: "#/history" }, t("nav.history")), " · ", h("a", { href: "#/about" }, t("nav.about")), " · © Kuas-Meda"));
   document.querySelector(".skip").textContent = t("skip");
 }
 

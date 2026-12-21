@@ -25,14 +25,19 @@ export const clear = (node) => { while (node.firstChild) node.removeChild(node.f
 
 // Deterministic club badge: initials on a brand-coloured disc. No club crests are used.
 const BADGE_COLORS = ["#0b5d3b", "#0e7348", "#10231a", "#7a5c00", "#a31d2f", "#1d4f6e", "#4b3a7a", "#3b6b1f"];
-export function badge(name, cls = "badge") {
+export function badgeColor(name) {
   let n = 0;
   for (const ch of name) n = (n * 31 + ch.codePointAt(0)) >>> 0;
+  return BADGE_COLORS[n % BADGE_COLORS.length];
+}
+export function initialsOf(name) {
   const words = name.replace(/[^\p{L}\s]/gu, "").split(/\s+/).filter(Boolean);
-  const initials = (words.length > 1 ? words[0][0] + words[1][0] : (words[0] || "?").slice(0, 2)).toUpperCase();
+  return (words.length > 1 ? words[0][0] + words[1][0] : (words[0] || "?").slice(0, 2)).toUpperCase();
+}
+export function badge(name, cls = "badge") {
   return s("svg", { class: cls, viewBox: "0 0 40 40", role: "img", "aria-label": name, focusable: "false" },
-    s("circle", { cx: 20, cy: 20, r: 19, fill: BADGE_COLORS[n % BADGE_COLORS.length], stroke: "#f2b705", "stroke-width": 2 }),
-    s("text", { x: 20, y: 25, "text-anchor": "middle", fill: "#ffffff", "font-size": 14 }, initials));
+    s("circle", { cx: 20, cy: 20, r: 19, fill: badgeColor(name), stroke: "#f2b705", "stroke-width": 2 }),
+    s("text", { x: 20, y: 25, "text-anchor": "middle", fill: "#ffffff", "font-size": 14 }, initialsOf(name)));
 }
 
 export function logoMark() {

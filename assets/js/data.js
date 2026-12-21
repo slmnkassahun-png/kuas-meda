@@ -59,3 +59,38 @@ export function clubName(data, id, lang) {
 }
 
 export const seasonLabel = (s) => (s.length === 7 ? `${s.slice(0, 4)}/${s.slice(5)}` : s);
+
+// Last results of a club in a season, oldest first: "w", "d" or "l".
+export function formOf(data, season, id, n = 5) {
+  return data.played.filter((m) => m.s === season && (m.h === id || m.a === id)).sort((a, b) => a.d.localeCompare(b.d)).slice(-n)
+    .map((m) => { const home = m.h === id, gf = home ? m.hg : m.ag, ga = home ? m.ag : m.hg; return gf > ga ? "w" : gf < ga ? "l" : "d"; });
+}
+
+export function topScorers(data, n = 10) {
+  return data.squads.filter((p) => p.g > 0).sort((a, b) => b.g - a.g || (a.ap ?? 99) - (b.ap ?? 99) || a.n.localeCompare(b.n)).slice(0, n);
+}
+
+// The matchweek to feature: the first week from the latest played one onward that still has a kick-off ahead,
+// or the latest played week if nothing is ahead. Postponed games from earlier weeks are returned separately.
+export function matchweek(data, season, now = Date.now()) {
+  const ms = data.matches.filter((m) => m.s === season && Number.isInteger(m.w));
+  if (!ms.length) return null;
+  const isUp = (m) => !Number.isInteger(m.hg) && new Date(m.d).getTime() >= now - 3 * 3600e3;
+  const playedW = ms.filter((m) => Number.isInteger(m.hg)).map((m) => m.w);
+  const lastW = playedW.length ? Math.max(...playedW) : Math.min(...ms.map((m) => m.w));
+  const ahead = ms.filter((m) => isUp(m) && m.w >= lastW);
+  const week = ahead.length ? Math.min(...ahead.map((m) => m.w)) : lastW;
+  const list = ms.filter((m) => m.w === week).sort((a, b) => a.d.localeCompare(b.d));
+  const postponed = ms.filter((m) => isUp(m) && m.w < week).sort((a, b) => a.d.localeCompare(b.d));
+  const up = ms.filter(isUp);
+  const nextKick = up.length ? Math.min(...up.map((m) => new Date(m.d).getTime())) : null;
+  return { week, list, postponed, nextKick };
+}
+
+// Latest played matchweek of a season (for share cards).
+export function latestWeekResults(data, season) {
+  const ms = data.played.filter((m) => m.s === season && Number.isInteger(m.w));
+  if (!ms.length) return null;
+  const week = Math.max(...ms.map((m) => m.w));
+  return { week, list: ms.filter((m) => m.w === week).sort((a, b) => a.d.localeCompare(b.d)) };
+}
