@@ -70,6 +70,12 @@ export function playersView(d) {
     table(["#", t("col.player"), t("club"), t("col.goals"), t("players.pen"), t("col.mp")],
       top.map((p, i) => h("tr", null, cellsLeft([i + 1, h("a", { href: `#/player/${p.id}` }, pname(p, getLang())), clubName(p.c), p.g, p.pg, p.ap]))), t("players.top"))) : null;
 
+  const board = (key, titleKey, colKey) => {
+    const rows = d.squads.filter((p) => p[key] > 0).sort((a, b) => b[key] - a[key] || a.n.localeCompare(b.n)).slice(0, 10);
+    return rows.length ? h("section", null, h("h2", null, t(titleKey)),
+      table(["#", t("col.player"), t("club"), t(colKey)], rows.map((p, i) => h("tr", null, cellsLeft([i + 1, h("a", { href: `#/player/${p.id}` }, pname(p, getLang())), clubName(p.c), p[key]]))), t(titleKey))) : null;
+  };
+
   // 2) Season-by-season record (one club so far)
   const seasons = [...new Set(d.players.map((p) => p.s))].sort().reverse();
   const clubsIn = [...new Set(d.players.map((p) => p.club))];
@@ -89,6 +95,8 @@ export function playersView(d) {
   const clubLabel = clubsIn.length === 1 ? clubsIn[0] : `${clubsIn.length}`;
   const body = h("div", null,
     topSection,
+    board("as", "players.topast", "col.ast"),
+    board("cs", "players.topcs", "col.cs"),
     d.squads.length ? h("section", null, h("h2", null, t("players.squads")), h("div", { class: "filters" }, field(t("players.search"), sq), field(t("club"), sqClub), field(t("col.posi"), sqPos)), sqList) : null,
     d.players.length ? h("section", null, h("h2", null, t("players.seasons")), h("p", { class: "muted" }, t("players.note", { club: clubLabel, n: names })),
       h("div", { class: "filters" }, field(t("players.search"), search), field(t("season"), seasonSel)), list) : null);

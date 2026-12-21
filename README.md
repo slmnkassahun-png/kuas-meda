@@ -53,3 +53,19 @@ Table order: points, goal difference, goals scored. Add `--dry` to preview witho
 Upload a tracker or players `.xlsx` into the `incoming/` folder on GitHub (Add file, Upload files). The "Update data" workflow imports it,
 runs `scripts/validate_data.py`, commits the result, deploys the site and removes the file. Open the run in the Actions tab to read the report.
 A red mark means something failed and nothing was published. Locally: `python3 scripts/process_incoming.py`.
+
+
+## Custom domain
+
+1. Buy a domain. In the repo: Settings, Pages, Custom domain: enter it and tick "Enforce HTTPS" when offered.
+2. At the registrar add the DNS records GitHub shows (four A records for the apex, or a CNAME to `slmnkassahun-png.github.io` for `www`).
+3. In the repo: Settings, Secrets and variables, Actions, Variables: add `SITE_URL` = `https://your-domain` so share links and preview cards use it.
+4. The service worker and all data paths are relative, so nothing else changes.
+
+## Assists and clean sheets
+
+If the players workbook has columns headed "Assist" and/or "Clean sheet" next to "Position", `import_players.py` reads them and the site shows top-assist and clean-sheet tables and player tiles automatically.
+
+## Widgets and share links
+
+`#/embed` builds iframe code for the table, fixtures, results and top scorers. `scripts/build_share_pages.py` writes `s/club|match|player/<id>/` pages with preview tags (run by the deploy workflow).

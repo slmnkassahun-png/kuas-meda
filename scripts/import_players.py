@@ -45,6 +45,13 @@ def main():
         rows = list(ws.iter_rows(values_only=True))
         club = T.club_id(str(rows[0][0] or ws.title))
         if club not in ids: sys.exit(f"unknown club for sheet {ws.title!r}")
+        head = next((r for r in rows[:6] if r and any(str(c or "").strip().lower() == "position" for c in r)), None)
+        extra = {}  # optional columns, matched by header text: assists and clean sheets
+        if head:
+            for i, c in enumerate(head):
+                k = re.sub(r"[^a-z]", "", str(c or "").lower())
+                if k in ("assist", "assists"): extra["as"] = i
+                elif k in ("cleansheet", "cleansheets", "cs"): extra["cs"] = i
         for r in rows[3:]:
             raw = str(r[0] or "").strip()
             pos = POS.get(str(r[1] or "").strip().lower())
@@ -64,6 +71,8 @@ def main():
             ap, mins = parse_apps(r[2], notes, f"{club} {en}")
             row = {"n": en, "a": am, "c": club, "pos": pos, "num": shirt, "u23": u23, "ap": ap, "min": mins,
                    "y": num(r[3]) or 0, "r": num(r[4]) or 0, "g": num(r[5]) or 0, "pg": num(r[6]) or 0}
+            for key, ci in extra.items():
+                if ci < len(r) and num(r[ci]) is not None: row[key] = num(r[ci])
             if ap is not None and ap > 12: notes.append(f"{club} {en}: {ap} matches looks wrong, cleared"); row["ap"] = row["min"] = None
             out.append(row); amharic.append((club, shirt, am, en))
     # consistency: goals by players vs goals in the club's matches

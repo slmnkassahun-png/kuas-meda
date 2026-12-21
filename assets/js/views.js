@@ -48,6 +48,15 @@ const starBtn = (id) => {
   b.addEventListener("click", () => { setMyClub(on ? null : id); refresh(); });
   return b;
 };
+const copyLinkBtn = (path) => {
+  const b = h("button", { class: "calbtn", type: "button" }, t("share.link"));
+  b.addEventListener("click", async () => {
+    const url = new URL(`s/${path}/`, new URL("./", location.href)).href;
+    try { await navigator.clipboard.writeText(url); b.textContent = t("share.copied"); } catch { window.prompt(t("share.link"), url); }
+    setTimeout(() => { b.textContent = t("share.link"); }, 2200);
+  });
+  return b;
+};
 const refresh = () => window.dispatchEvent(new Event("hashchange"));
 
 function select(label, id, options, value, onChange) {
@@ -272,7 +281,7 @@ export function clubView(d, id) {
     h("p", null, link("#/clubs", `← ${t("club.back")}`)),
     h("div", { class: "club-head club-hero", vars: { "--club": badgeColor(nm(d, id)) } }, badge(nm(d, id)),
       h("div", null, h("h1", null, nm(d, id)), h("p", { class: "sub" }, [getLang() === "am" ? c.name : c.am, c.city].filter(Boolean).join(" · ")),
-        h("p", { class: "chips-line" }, starBtn(id)),
+        h("p", { class: "chips-line" }, starBtn(id), copyLinkBtn(`club/${id}`)),
         standing ? h("p", { class: "chips-line" }, h("span", { class: "pill" }, t("club.standing", { pos: standing.pos, season: seasonLabel(d.latestSeason), pts: standing.pts })),
           formDots(formOf(d, d.latestSeason, id))) : null)),
     h("h2", null, t("club.record")),
@@ -397,13 +406,13 @@ export function playerView(d, id) {
       h("div", null, h("h1", null, pname(p, getLang())), h("p", { class: "sub" }, h("a", { href: `#/club/${p.c}`, class: "herolink" }, club)),
         h("p", { class: "chips-line" }, p.pos ? h("span", { class: "pill" }, t(`pos.${p.pos.toLowerCase()}`)) : null, p.num ? h("span", { class: "pill" }, `#${p.num}`) : null, p.u23 ? h("span", { class: "pill" }, t("player.u23")) : null))),
     h("h2", null, `${t("player.stats")} · ${seasonLabel(d.latestSeason)}`),
-    h("div", { class: "tiles" }, tile(p.ap ?? "—", t("col.mp")), tile(p.min ?? "—", t("col.min")), tile(p.g ?? 0, t("col.goals")), tile(p.pg ?? 0, t("col.pen")), tile(p.y ?? 0, t("col.yc")), tile(p.r ?? 0, t("col.rc"))),
+    h("div", { class: "tiles" }, tile(p.ap ?? "—", t("col.mp")), tile(p.min ?? "—", t("col.min")), tile(p.g ?? 0, t("col.goals")), tile(p.pg ?? 0, t("col.pen")), tile(p.y ?? 0, t("col.yc")), tile(p.r ?? 0, t("col.rc")), ...(Number.isInteger(p.as) ? [tile(p.as, t("stat.assists"))] : []), ...(Number.isInteger(p.cs) ? [tile(p.cs, t("stat.cs"))] : [])),
     h("div", { class: "tiles" },
       tile(hasMin ? ((p.g * 90) / p.min).toFixed(2) : "—", t("player.g90")),
       tile(p.ap && hasMin ? Math.round(p.min / p.ap) : "—", t("player.mpa")),
       tile(clubGoals && p.g ? `${Math.round((p.g / clubGoals) * 100)}%` : "—", t("player.share"))),
     mates.length ? h("section", null, h("h2", null, `${t("player.mates")} · ${club}`), h("ul", { class: "results-list" }, mates.map((x) => h("li", null, playerLink(x), h("span", { class: "muted" }, `${x.pos ? t(`pos.${x.pos.toLowerCase()}`) : ""}${x.g ? ` · ${x.g} ${t("col.goals")}` : ""}`))))) : null,
-    h("p", { class: "notice" }, t("player.note")), h("p", null, reportLink(pname(p, getLang()))));
+    h("p", { class: "notice" }, t("player.note")), h("p", { class: "btnrow" }, copyLinkBtn(`player/${p.id}`), reportLink(pname(p, getLang()))));
 }
 
 export function matchView(d, id) {
@@ -429,7 +438,7 @@ export function matchView(d, id) {
       h("div", { class: "mh-score" }, done ? h("b", null, `${m.hg} – ${m.ag}`) : h("b", null, fmtTime(m.d) || t("vs")), done ? null : h("small", null, t("match.notplayed"))),
       team(m.a, an)),
     h("p", { class: "chips-line mh-pills" }, pills.map((x) => h("span", { class: "pill pill-light" }, x))),
-    h("p", null, done ? shareBtnMatch(d, m) : null, isUpcoming(m) ? calBtn(d, [m], t("cal.add"), `${m.h}-vs-${m.a}.ics`) : null),
+    h("p", { class: "btnrow" }, copyLinkBtn(`match/${id}`), done ? shareBtnMatch(d, m) : null, isUpcoming(m) ? calBtn(d, [m], t("cal.add"), `${m.h}-vs-${m.a}.ics`) : null),
     h("div", { class: "grid cols-2" },
       h("section", { class: "card" }, h("h2", null, t("match.scorers")),
         done && goals.length ? h("div", { class: "mh-goals" }, h("ul", null, side("h").map(goalLine)), h("ul", { class: "away" }, side("a").map(goalLine))) : h("p", { class: "muted" }, done ? t("match.noscorers") : t("match.notplayed"))),
@@ -479,4 +488,30 @@ export function dataView(d) {
   return h("div", null, h("div", { class: "page-head" }, h("h1", null, t("data.title"))),
     h("p", { class: "notice" }, t("data.intro")), h("div", { class: "grid cols-2 spaced" }, cards),
     h("p", { class: "muted" }, t("dataasof", { date: d.meta.built })));
+}
+
+export { standingsTable, matchList, bars };
+
+// ---------- Embeddable widgets: builder page ----------
+const WIDGETS = ["table", "fixtures", "results", "scorers"];
+export function embedBuilderView(d) {
+  const kind = h("select", { id: "emb-kind" }, WIDGETS.map((w) => h("option", { value: w }, t(`emb.${w}`))));
+  const num = h("select", { id: "emb-n" }, [3, 5, 8, 10].map((n) => h("option", { value: n, selected: n === 5 }, n)));
+  const lang = h("select", { id: "emb-lang" }, [["en", "English"], ["am", "አማርኛ"], ["om", "Afaan Oromoo"], ["so", "Soomaali"]].map(([k, v]) => h("option", { value: k, selected: k === getLang() }, v)));
+  const code = h("textarea", { id: "emb-code", readonly: true, rows: 4, "aria-label": t("emb.code") });
+  const frame = h("iframe", { class: "emb-preview", title: t("emb.preview"), loading: "lazy" });
+  const copy = h("button", { class: "btn small", type: "button" }, t("emb.copy"));
+  const update = () => {
+    const base = new URL("embed/", new URL("./", location.href)).href;
+    const src = `${base}?w=${kind.value}&n=${num.value}&lang=${lang.value}`;
+    frame.setAttribute("src", src);
+    code.value = `<iframe src="${src}" width="100%" height="${kind.value === "table" ? 80 + num.value * 46 : 120 + num.value * 64}" style="border:1px solid #ddd;max-width:520px" loading="lazy" title="Kuas-Meda"></iframe>`;
+  };
+  for (const el of [kind, num, lang]) el.addEventListener("change", update);
+  copy.addEventListener("click", async () => { try { await navigator.clipboard.writeText(code.value); copy.textContent = t("share.copied"); } catch { code.select(); } setTimeout(() => { copy.textContent = t("emb.copy"); }, 2200); });
+  queueMicrotask(update);
+  return h("div", null, h("div", { class: "page-head" }, h("h1", null, t("emb.title"))), h("p", { class: "notice" }, t("emb.intro")),
+    h("div", { class: "filters" }, h("label", { class: "field", for: "emb-kind" }, t("emb.kind"), kind), h("label", { class: "field", for: "emb-n" }, t("emb.rows"), num), h("label", { class: "field", for: "emb-lang" }, t("lang"), lang)),
+    h("h2", null, t("emb.preview")), frame,
+    h("h2", null, t("emb.code")), code, h("p", null, copy));
 }

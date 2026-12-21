@@ -457,3 +457,14 @@ a.score.pending { color: var(--muted); }
 .dl-row { display: flex; gap: 8px; }
 a.calbtn.dl { text-decoration: none; }
 @media (max-width: 640px) { .match-hero { grid-template-columns: 1fr; } .mh-team .badge { width: 56px; height: 56px; } }
+
+/* ---- Widgets, builder, share links ---- */
+body.embed { background: var(--surface); }
+body.embed main { padding: 8px; }
+.embed-card { border: 0; box-shadow: none; padding: 8px; }
+.embed-card h2 { font-size: 1.05rem; }
+.embed-credit { margin: 10px 0 0; font-size: .8rem; text-align: right; }
+.embed .match .cal, .embed .match .when { display: none; }
+.emb-preview { width: 100%; max-width: 520px; height: 420px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
+#emb-code { width: 100%; font: .85rem/1.4 ui-monospace, Consolas, monospace; padding: 10px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface-2); color: var(--text); }
+.btnrow { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }

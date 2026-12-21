@@ -1,6 +1,6 @@
 // Safe DOM helpers. Data is only ever inserted as text nodes, never parsed as HTML.
 const SVG_NS = "http://www.w3.org/2000/svg";
-const SAFE_ATTR = /^(class|id|href|type|value|for|role|tabindex|title|colspan|scope|selected|disabled|lang|dir|data-[\w-]+|aria-[\w-]+|viewBox|width|height|d|x|y|x1|x2|y1|y2|cx|cy|r|rx|fill|stroke|stroke-width|text-anchor|points|transform|focusable|preserveAspectRatio|dominant-baseline|font-size|font-weight|placeholder|min|max|maxlength|autocomplete|opacity|fill-opacity|stroke-opacity|stroke-dasharray|stroke-linecap|stroke-linejoin|target|rel|download|aria-hidden)$/;
+const SAFE_ATTR = /^(class|id|href|type|value|for|role|tabindex|title|colspan|scope|selected|disabled|lang|dir|data-[\w-]+|aria-[\w-]+|viewBox|width|height|d|x|y|x1|x2|y1|y2|cx|cy|r|rx|fill|stroke|stroke-width|text-anchor|points|transform|focusable|preserveAspectRatio|dominant-baseline|font-size|font-weight|placeholder|min|max|maxlength|autocomplete|opacity|fill-opacity|stroke-opacity|stroke-dasharray|stroke-linecap|stroke-linejoin|target|rel|download|readonly|rows|aria-hidden)$/;
 
 function build(el, attrs, children) {
   for (const [k, v] of Object.entries(attrs || {})) {

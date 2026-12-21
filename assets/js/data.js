@@ -1,9 +1,10 @@
 // Loads the static data files and derives the numbers shown on the site.
+const dataUrl = (f) => new URL(`../../data/${f}.json`, import.meta.url).href;
 const FILES = ["clubs", "standings", "matches", "champions", "meta"];
 
 export async function loadData() {
   const parts = await Promise.all(FILES.map(async (f) => {
-    const r = await fetch(`data/${f}.json`, { credentials: "omit", cache: "no-cache" });
+    const r = await fetch(dataUrl(f), { credentials: "omit", cache: "no-cache" });
     if (!r.ok) throw new Error(`${f}: ${r.status}`);
     return r.json();
   }));
@@ -11,7 +12,7 @@ export async function loadData() {
   if (!Array.isArray(clubs) || !Array.isArray(matches) || typeof standings !== "object") throw new Error("bad data shape");
 
   // Optional files: the site must still work if they are missing.
-  const opt = async (f) => { try { const r = await fetch(`data/${f}.json`, { credentials: "omit", cache: "no-cache" }); return r.ok ? await r.json() : []; } catch { return []; } };
+  const opt = async (f) => { try { const r = await fetch(dataUrl(f), { credentials: "omit", cache: "no-cache" }); return r.ok ? await r.json() : []; } catch { return []; } };
   const [players, stadiums, squads] = await Promise.all([opt("players"), opt("stadiums"), opt("squads")]);
 
   const slug = (x) => x.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "player";
