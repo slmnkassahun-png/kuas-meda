@@ -1,6 +1,6 @@
 import { h, s, clear, logoMark } from "./dom.js";
 import { t, initLang, setLang, getLang, LANGS, BETA } from "./i18n.js";
-import { loadData, pname } from "./data.js";
+import { loadData, pname, clubName } from "./data.js";
 import * as V from "./views.js";
 import * as H from "./hub.js";
 import { applyA11y, getTextLevel, setTextLevel, toggleContrast, contrastOn, reportUrl, countVisit, installDismissed, dismissInstall } from "./prefs.js";
@@ -47,7 +47,7 @@ function chrome() {
     langMenu(),
     h("button", { class: "btn-icon", type: "button", title: t("theme"), "aria-label": t("theme"), onclick: toggleTheme }, themeIcon()));
   clear(footEl);
-  footEl.append(h("span", null, t("footer"), BETA.has(getLang()) ? ` ${t("lang.beta")}` : ""), h("span", null, h("a", { href: "#/compare" }, t("nav.compare")), " · ", h("a", { href: "#/history" }, t("nav.history")), " · ", h("a", { href: "#/about" }, t("nav.about")), " · © Kuas-Meda"));
+  footEl.append(h("span", null, t("footer"), BETA.has(getLang()) ? ` ${t("lang.beta")}` : ""), h("span", null, h("a", { href: "#/compare" }, t("nav.compare")), " · ", h("a", { href: "#/history" }, t("nav.history")), " · ", h("a", { href: "#/data" }, t("nav.data")), " · ", h("a", { href: "#/about" }, t("nav.about")), " · © Kuas-Meda"));
   footEl.append(h("div", { class: "foot-tools" },
     h("span", { class: "ft-label" }, t("a11y.text")),
     h("button", { class: "calbtn", type: "button", "aria-label": `${t("a11y.text")} −`, onclick: () => { setTextLevel(getTextLevel() - 1); } }, "A−"),
@@ -79,6 +79,8 @@ function viewFor({ parts, q }) {
   if (a === "stadiums") return [H.stadiumsView(data), t("nav.stadiums")];
   if (a === "transfers") return [H.transfersView(data), t("nav.transfers")];
   if (a === "heatmaps") return [H.heatmapsView(data), t("nav.heatmaps")];
+  if (a === "match" && b && data.matchById.has(b)) { const m = data.matchById.get(b); return [V.matchView(data, b), `${clubName(data, m.h, getLang())} – ${clubName(data, m.a, getLang())}`]; }
+  if (a === "data") return [V.dataView(data), t("nav.data")];
   if (a === "search") return [V.searchView(data), t("search")];
   if (a === "player" && b && data.playerById.has(b)) return [V.playerView(data, b), pname(data.playerById.get(b), getLang())];
   if (a === "about") return [V.aboutView(data), t("nav.about")];

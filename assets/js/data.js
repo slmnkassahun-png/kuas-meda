@@ -21,6 +21,12 @@ export async function loadData() {
     p.id = k ? `${base}-${k + 1}` : base;
   }
   const playerById = new Map((Array.isArray(squads) ? squads : []).map((p) => [p.id, p]));
+  const mtaken = new Map();
+  for (const m of matches) {
+    const base = `${m.s}_${m.h}_${m.a}`, k = mtaken.get(base) || 0; mtaken.set(base, k + 1);
+    m.id = k ? `${base}_${k + 1}` : base;
+  }
+  const matchById = new Map(matches.map((m) => [m.id, m]));
   const clubById = new Map(clubs.map((c) => [c.id, c]));
   const seasons = Object.keys(standings).sort();
   const matchSeasons = [...new Set(matches.map((m) => m.s))].sort();
@@ -33,7 +39,7 @@ export async function loadData() {
   }
   const titles = [...titleCount.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
 
-  return { playerById, squads: Array.isArray(squads) ? squads : [], players: Array.isArray(players) ? players : [], stadiums: Array.isArray(stadiums) ? stadiums : [], clubs, clubById, standings, seasons, matches, played, matchSeasons, champions, titles, meta,
+  return { matchById, playerById, squads: Array.isArray(squads) ? squads : [], players: Array.isArray(players) ? players : [], stadiums: Array.isArray(stadiums) ? stadiums : [], clubs, clubById, standings, seasons, matches, played, matchSeasons, champions, titles, meta,
     latestSeason: seasons[seasons.length - 1] };
 }
 
@@ -102,4 +108,29 @@ export function latestWeekResults(data, season) {
   if (!ms.length) return null;
   const week = Math.max(...ms.map((m) => m.w));
   return { week, list: ms.filter((m) => m.w === week).sort((a, b) => a.d.localeCompare(b.d)) };
+}
+
+// Table built from one season's played matches, for the Home and Away tabs. mode: "all", "home" or "away".
+export function splitStandings(data, season, mode) {
+  const t = new Map();
+  const row = (id) => { if (!t.has(id)) t.set(id, { club: id, p: 0, w: 0, d: 0, l: 0, gf: 0, ga: 0, pts: 0 }); return t.get(id); };
+  for (const m of data.played) {
+    if (m.s !== season) continue;
+    const sides = [[m.h, m.hg, m.ag, "home"], [m.a, m.ag, m.hg, "away"]];
+    for (const [id, gf, ga, side] of sides) {
+      if (mode !== "all" && mode !== side) continue;
+      const r = row(id); r.p++; r.gf += gf; r.ga += ga;
+      if (gf > ga) { r.w++; r.pts += 3; } else if (gf === ga) { r.d++; r.pts += 1; } else r.l++;
+    }
+  }
+  const rows = [...t.values()].sort((a, b) => b.pts - a.pts || (b.gf - b.ga) - (a.gf - a.ga) || b.gf - a.gf || a.club.localeCompare(b.club));
+  const md = rows.length ? Math.max(...rows.map((r) => r.p)) : 0;
+  rows.forEach((r, i) => { r.pos = i + 1; r.md = md; });
+  return rows;
+}
+
+// A club's last results before a given match, oldest first.
+export function formBefore(data, m, id, n = 5) {
+  return data.played.filter((x) => x.s === m.s && x.d < m.d && (x.h === id || x.a === id)).sort((a, b) => a.d.localeCompare(b.d)).slice(-n)
+    .map((x) => { const home = x.h === id, gf = home ? x.hg : x.ag, ga = home ? x.ag : x.hg; return gf > ga ? "w" : gf < ga ? "l" : "d"; });
 }

@@ -7,6 +7,7 @@ data/drive_download*
 data/besoccer_squads.json
 data/ethiopian_premier_league_standings.json
 *.xlsx
+!incoming/*.xlsx
 *.xls
 *.csv
 *.zip

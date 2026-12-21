@@ -95,13 +95,31 @@ function drawScorers(d) {
   return c;
 }
 
-const DRAW = { table: drawTable, results: drawResults, scorers: drawScorers };
+function drawMatch(d, m) {
+  const lang = getLang(), hn = clubName(d, m.h, lang), an = clubName(d, m.a, lang);
+  const [c, ctx] = frame(t("share.match"), `${fmtDate(m.d)} · ${seasonLabel(m.s)}${m.v ? ` · ${m.v}` : ""}`);
+  ctx.textBaseline = "middle";
+  disc(ctx, 215, 470, 100, hn); disc(ctx, 865, 470, 100, an);
+  ctx.textAlign = "center"; ctx.fillStyle = COL.chalk; ctx.font = `700 40px ${FONT}`;
+  ctx.fillText(fit(ctx, hn, 380), 215, 620); ctx.fillText(fit(ctx, an, 380), 865, 620);
+  ctx.fillStyle = COL.gold; ctx.font = `800 100px ${FONT}`; ctx.fillText(`${m.hg} – ${m.ag}`, W / 2, 470);
+  const goals = Array.isArray(m.g) ? m.g : [];
+  ctx.font = `500 32px ${FONT}`; ctx.fillStyle = COL.chalk;
+  goals.slice(0, 8).forEach((g, i) => {
+    const line = `${g.p} ${g.m}'${g.t === "pen" ? " (pen)" : g.t === "og" ? " (og)" : ""}`;
+    ctx.textAlign = g.s === "a" ? "left" : "right";
+    ctx.fillText(fit(ctx, line, 470), g.s === "a" ? W / 2 + 30 : W / 2 - 30, 760 + i * 56);
+  });
+  return c;
+}
 
-export async function shareCard(d, kind) {
-  const canvas = DRAW[kind](d);
+const DRAW = { table: drawTable, results: drawResults, scorers: drawScorers, match: drawMatch };
+
+export async function shareCard(d, kind, arg) {
+  const canvas = DRAW[kind](d, arg);
   const blob = await new Promise((res) => canvas.toBlob(res, "image/png"));
   if (!blob) throw new Error("no image");
-  const name = `kuas-meda-${kind}-${d.latestSeason}.png`;
+  const name = kind === "match" ? `kuas-meda-${arg.h}-v-${arg.a}.png` : `kuas-meda-${kind}-${d.latestSeason}.png`;
   const file = new File([blob], name, { type: "image/png" });
   if (navigator.canShare && navigator.canShare({ files: [file] })) {
     try { await navigator.share({ files: [file], title: "Kuas-Meda" }); return; } catch (e) { if (e && e.name === "AbortError") return; }

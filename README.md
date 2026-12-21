@@ -46,3 +46,10 @@ See `DATA_SOURCES.md`: confirm the right to publish the data, have a native spea
 3. Fix any scorer spelling in `scripts/name_overrides.json` (Amharic name -> English name) and run it again. Candidates are listed in `scripts/scorer_names_review.json`.
 4. `python3 scripts/validate_data.py` must say `errors: 0`. Then commit and push.
 Table order: points, goal difference, goals scored. Add `--dry` to preview without writing.
+
+
+## Updating data without a zip (incoming folder)
+
+Upload a tracker or players `.xlsx` into the `incoming/` folder on GitHub (Add file, Upload files). The "Update data" workflow imports it,
+runs `scripts/validate_data.py`, commits the result, deploys the site and removes the file. Open the run in the Actions tab to read the report.
+A red mark means something failed and nothing was published. Locally: `python3 scripts/process_incoming.py`.

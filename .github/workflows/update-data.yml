@@ -1,0 +1,48 @@
+name: Update data
+
+# Put a tracker or players .xlsx in the incoming/ folder (GitHub website: Add file -> Upload files).
+# This workflow imports it, validates the data, commits the result and starts the site deploy.
+
+on:
+  push:
+    branches: [main]
+    paths: ["incoming/*.xlsx"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: update-data
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install openpyxl
+      - name: Import incoming workbooks
+        id: imp
+        run: |
+          set +e
+          python3 scripts/process_incoming.py
+          code=$?
+          echo "code=$code" >> "$GITHUB_OUTPUT"
+          if [ "$code" != "0" ] && [ "$code" != "78" ]; then exit "$code"; fi
+      - name: Commit and deploy
+        if: steps.imp.outputs.code == '0'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A data incoming scripts/player_names_review.json scripts/scorer_names_review.json
+          if git diff --cached --quiet; then echo "no changes"; exit 0; fi
+          git commit -m "Data update from incoming workbook"
+          git push
+          gh workflow run pages.yml --ref main

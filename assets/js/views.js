@@ -1,6 +1,6 @@
 import { h, s, badge, badgeColor, clear, logoMark } from "./dom.js";
 import { t, getLang, fmtDate, fmtTime, dayKey, aboutExtra } from "./i18n.js";
-import { record, headToHead, clubName, seasonLabel, formOf, topScorers, matchweek, pname } from "./data.js";
+import { record, headToHead, clubName, seasonLabel, formOf, topScorers, matchweek, pname, splitStandings, formBefore } from "./data.js";
 import { shareCard } from "./share.js";
 import { getMyClub, setMyClub, reportUrl } from "./prefs.js";
 import { downloadIcs } from "./ics.js";
@@ -60,8 +60,8 @@ function matchRow(d, m, showDate = true) {
   const done = Number.isInteger(m.hg) && Number.isInteger(m.ag);
   return h("li", { class: "match" },
     h("span", { class: "team" }, badge(nm(d, m.h)), clubLink(d, m.h)),
-    done ? h("span", { class: "score", "aria-label": `${m.hg} – ${m.ag}` }, `${m.hg} – ${m.ag}`)
-         : h("span", { class: "score pending" }, Date.parse(m.d) < Date.now() - 3 * 3600000 ? t("pending") : (fmtTime(m.d) || t("vs"))),
+    done ? h("a", { class: "score", href: `#/match/${m.id}`, "aria-label": `${nm(d, m.h)} ${m.hg} – ${m.ag} ${nm(d, m.a)}` }, `${m.hg} – ${m.ag}`)
+         : h("a", { class: "score pending", href: `#/match/${m.id}` }, Date.parse(m.d) < Date.now() - 3 * 3600000 ? t("pending") : (fmtTime(m.d) || t("vs"))),
     h("span", { class: "team away" }, clubLink(d, m.a), badge(nm(d, m.a))),
     showDate ? h("span", { class: "when" }, `${fmtDate(m.d)} · ${seasonLabel(m.s)}`) : null,
     isUpcoming(m) ? h("span", { class: "cal" }, calBtn(d, [m], t("cal.add"), `${m.h}-vs-${m.a}.ics`)) : null,
@@ -73,11 +73,11 @@ function matchList(d, list, showDate = true) {
   return h("ul", { class: "matches" }, list.map((m) => matchRow(d, m, showDate)));
 }
 
-function standingsTable(d, season, limit, compact) {
-  const rows = (d.standings[season] || []).slice(0, limit || Infinity);
+function standingsTable(d, season, limit, compact, override) {
+  const rows = (override || d.standings[season] || []).slice(0, limit || Infinity);
   const md = rows.length ? rows[0].md : "";
   const cols = compact ? ["pos", "club", "p", "w", "d", "l", "gd", "pts"] : ["pos", "club", "p", "w", "d", "l", "gf", "ga", "gd", "pts"];
-  const zones = !compact && season === d.latestSeason && rows.length >= 12;
+  const zones = !compact && !override && season === d.latestSeason && rows.length >= 12;
   const val = (r, k) => (k === "gd" ? r.gf - r.ga : k === "club" ? nm(d, r.club) : r[k]);
   let sortKey = "pos", dir = 1;
   const ths = new Map();
@@ -200,11 +200,15 @@ export function home(d) {
 export function tableView(d, q, nav) {
   const season = d.seasons.includes(q.season) ? q.season : d.latestSeason;
   const opts = [...d.seasons].reverse().map((x) => [x, seasonLabel(x)]);
+  const hasMatches = d.played.some((m) => m.s === season);
+  const mode = hasMatches && (q.view === "home" || q.view === "away") ? q.view : "all";
+  const tab = (key) => h("a", { href: `#/table?season=${season}${key === "all" ? "" : `&view=${key}`}`, "aria-current": mode === key ? "page" : null }, t(`tab.${key}`));
   return h("div", null,
     h("div", { class: "page-head" }, h("h1", null, t("nav.table")),
       h("div", { class: "filters" }, select(t("season"), "f-season", opts, season, (v) => nav(`#/table?season=${v}`)))),
-    standingsTable(d, season),
-    h("p", { class: "notice" }, season === d.latestSeason ? `${t("inprogress")} ${t("tablenote")}` : t("tablenote")));
+    hasMatches ? h("nav", { class: "tabs", "aria-label": t("nav.table") }, tab("all"), tab("home"), tab("away")) : null,
+    mode === "all" ? standingsTable(d, season) : standingsTable(d, season, 0, false, splitStandings(d, season, mode)),
+    h("p", { class: "notice" }, mode === "all" ? (season === d.latestSeason ? `${t("inprogress")} ${t("tablenote")}` : t("tablenote")) : t("tab.note")));
 }
 
 export function resultsView(d, q, nav) {
@@ -400,4 +404,79 @@ export function playerView(d, id) {
       tile(clubGoals && p.g ? `${Math.round((p.g / clubGoals) * 100)}%` : "—", t("player.share"))),
     mates.length ? h("section", null, h("h2", null, `${t("player.mates")} · ${club}`), h("ul", { class: "results-list" }, mates.map((x) => h("li", null, playerLink(x), h("span", { class: "muted" }, `${x.pos ? t(`pos.${x.pos.toLowerCase()}`) : ""}${x.g ? ` · ${x.g} ${t("col.goals")}` : ""}`))))) : null,
     h("p", { class: "notice" }, t("player.note")), h("p", null, reportLink(pname(p, getLang()))));
+}
+
+export function matchView(d, id) {
+  const m = d.matchById.get(id);
+  const done = Number.isInteger(m.hg) && Number.isInteger(m.ag);
+  const hn = nm(d, m.h), an = nm(d, m.a);
+  const goals = Array.isArray(m.g) ? m.g : [];
+  const side = (s) => goals.filter((g) => g.s === s);
+  const goalLine = (g) => h("li", null, `${g.p} ${g.m}'`, g.t === "pen" ? ` (${t("match.pen")})` : g.t === "og" ? ` (${t("match.og")})` : "");
+  const pos = (cid) => ((d.standings[m.s] || []).find((x) => x.club === cid) || {}).pos;
+  const games = d.played.filter((x) => x !== m && ((x.h === m.h && x.a === m.a) || (x.h === m.a && x.a === m.h))).sort((x, y) => y.d.localeCompare(x.d));
+  let hw = 0, aw = 0, dr = 0;
+  for (const x of games) { const hg = x.h === m.h ? x.hg : x.ag, ag = x.h === m.h ? x.ag : x.hg; if (hg > ag) hw++; else if (hg < ag) aw++; else dr++; }
+  const week = d.matches.filter((x) => x.s === m.s && x !== m && Number.isInteger(m.w) && x.w === m.w);
+  const pills = [fmtDate(m.d), fmtTime(m.d), m.v, Number.isInteger(m.w) ? t("mw.title", { n: m.w }) : "", seasonLabel(m.s)].filter(Boolean);
+  const team = (cid, name) => h("div", { class: "mh-team" }, badge(name), h("a", { href: `#/club/${cid}`, class: "herolink" }, name),
+    pos(cid) && m.s === d.latestSeason ? h("small", null, `${t("match.position")}: ${pos(cid)}`) : null,
+    h("span", { class: "mh-form" }, t("match.form"), " ", formDots(formBefore(d, m, cid))));
+  const out = h("div", null,
+    h("p", null, link(`#/results?season=${m.s}`, `← ${t("allresults")}`)),
+    h("div", { class: "club-hero match-hero", vars: { "--club": badgeColor(hn) } },
+      team(m.h, hn),
+      h("div", { class: "mh-score" }, done ? h("b", null, `${m.hg} – ${m.ag}`) : h("b", null, fmtTime(m.d) || t("vs")), done ? null : h("small", null, t("match.notplayed"))),
+      team(m.a, an)),
+    h("p", { class: "chips-line mh-pills" }, pills.map((x) => h("span", { class: "pill pill-light" }, x))),
+    h("p", null, done ? shareBtnMatch(d, m) : null, isUpcoming(m) ? calBtn(d, [m], t("cal.add"), `${m.h}-vs-${m.a}.ics`) : null),
+    h("div", { class: "grid cols-2" },
+      h("section", { class: "card" }, h("h2", null, t("match.scorers")),
+        done && goals.length ? h("div", { class: "mh-goals" }, h("ul", null, side("h").map(goalLine)), h("ul", { class: "away" }, side("a").map(goalLine))) : h("p", { class: "muted" }, done ? t("match.noscorers") : t("match.notplayed"))),
+      h("section", { class: "card" }, h("h2", null, t("match.h2h")),
+        games.length ? [h("div", { class: "h2h" },
+          h("div", null, h("div", { class: "big" }, hw), h("span", { class: "muted" }, `${hn} ${t("cmp.wins")}`)),
+          h("div", { class: "draws" }, h("div", { class: "big" }, dr), h("span", null, t("cmp.draws"))),
+          h("div", null, h("div", { class: "big" }, aw), h("span", { class: "muted" }, `${an} ${t("cmp.wins")}`))), matchList(d, games.slice(0, 5))] : h("p", { class: "muted" }, t("match.h2hnone")))),
+    week.length ? h("section", null, h("h2", null, t("match.week")), matchList(d, week, false)) : null,
+    h("p", null, reportLink(`${hn} v ${an} ${m.s}`)));
+  return out;
+}
+const shareBtnMatch = (d, m) => {
+  const b = h("button", { class: "btn outline small", type: "button" }, t("share"));
+  b.addEventListener("click", async () => {
+    b.disabled = true; b.textContent = t("share.busy");
+    try { await shareCard(d, "match", m); b.textContent = t("share.done"); } catch { b.textContent = t("share.fail"); }
+    setTimeout(() => { b.textContent = t("share"); b.disabled = false; }, 2500);
+  });
+  return b;
+};
+
+// ---------- Data and downloads ----------
+const csvCell = (v) => { const s = v === null || v === undefined ? "" : String(v); return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
+function downloadCsv(name, header, rows) {
+  const text = `\uFEFF${[header, ...rows].map((r) => r.map(csvCell).join(",")).join("\r\n")}\r\n`; // BOM so Excel reads Amharic correctly
+  const url = URL.createObjectURL(new Blob([text], { type: "text/csv;charset=utf-8" }));
+  const a = document.createElement("a"); a.href = url; a.download = name; document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 4000);
+}
+// Only datasets that are safe to reuse are listed. Squads and players stay off until publishing rights are confirmed.
+const DATASETS = (d) => [
+  { key: "clubs", n: d.clubs.length, header: ["id", "name", "name_am", "city", "current"], rows: () => d.clubs.map((c) => [c.id, c.name, c.am || "", c.city || "", c.current ? 1 : 0]) },
+  { key: "standings", n: Object.values(d.standings).reduce((a, r) => a + r.length, 0), header: ["season", "pos", "club", "played", "won", "drawn", "lost", "goals_for", "goals_against", "points"],
+    rows: () => Object.entries(d.standings).flatMap(([s, rs]) => rs.map((r) => [s, r.pos, r.club, r.p, r.w, r.d, r.l, r.gf, r.ga, r.pts])) },
+  { key: "matches", n: d.matches.length, header: ["season", "date_utc", "matchweek", "home", "away", "home_goals", "away_goals", "venue"],
+    rows: () => d.matches.map((m) => [m.s, m.d, m.w ?? "", m.h, m.a, Number.isInteger(m.hg) ? m.hg : "", Number.isInteger(m.ag) ? m.ag : "", m.v || ""]) },
+  { key: "champions", n: d.champions.length, header: ["year", "club", "name"], rows: () => d.champions.map((c) => [c.year, c.club || "", c.name || ""]) },
+];
+export function dataView(d) {
+  const cards = DATASETS(d).map((ds) => {
+    const csv = h("button", { class: "calbtn", type: "button" }, `${t("data.csv")} ↓`);
+    csv.addEventListener("click", () => downloadCsv(`kuas-meda-${ds.key}.csv`, ds.header, ds.rows()));
+    return h("section", { class: "card" }, h("h2", null, ds.key), h("p", null, t(`data.${ds.key}`)), h("p", { class: "muted" }, t("data.rows", { n: ds.n.toLocaleString("en-US") })),
+      h("p", { class: "dl-row" }, h("a", { class: "calbtn dl", href: `./data/${ds.key}.json`, target: "_blank", rel: "noopener" }, `${t("data.json")} ↓`), csv));
+  });
+  return h("div", null, h("div", { class: "page-head" }, h("h1", null, t("data.title"))),
+    h("p", { class: "notice" }, t("data.intro")), h("div", { class: "grid cols-2 spaced" }, cards),
+    h("p", { class: "muted" }, t("dataasof", { date: d.meta.built })));
 }
