@@ -73,6 +73,8 @@ export function formOf(data, season, id, n = 5) {
     .map((m) => { const home = m.h === id, gf = home ? m.hg : m.ag, ga = home ? m.ag : m.hg; return gf > ga ? "w" : gf < ga ? "l" : "d"; });
 }
 
+export const pname = (p, lang) => (lang === "am" && p.a ? p.a : p.n);
+
 export function topScorers(data, n = 10) {
   return data.squads.filter((p) => p.g > 0).sort((a, b) => b.g - a.g || (a.ap ?? 99) - (b.ap ?? 99) || a.n.localeCompare(b.n)).slice(0, n);
 }

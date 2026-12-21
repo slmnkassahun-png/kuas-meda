@@ -37,10 +37,10 @@ def main():
     wb = openpyxl.load_workbook(args[0], data_only=True)
     old = []
     if (DATA / "squads.json").exists():
-        old = [x for x in json.loads((DATA / "squads.json").read_text(encoding="utf-8")) if "ap" not in x]
-    old_by = {(x["c"], x["num"]): x["n"] for x in old if x.get("num")}
+        old = json.loads((DATA / "squads.json").read_text(encoding="utf-8"))
+    old_by = {(x["c"], x["num"]): x for x in old if x.get("num")}
     ids = {c["id"] for c in json.loads((DATA / "clubs.json").read_text(encoding="utf-8"))}
-    out, notes, used_old = [], [], 0
+    out, notes, used_old, amharic = [], [], 0, []
     for ws in wb:
         rows = list(ws.iter_rows(values_only=True))
         club = T.club_id(str(rows[0][0] or ws.title))
@@ -57,14 +57,15 @@ def main():
             am = re.sub(r"\s+", " ", am).strip()
             if not am: continue
             en = T.person(am)
-            guess = old_by.get((club, shirt))
-            if guess and am not in T.OVERRIDES and difflib.SequenceMatcher(None, guess.lower(), en.lower()).ratio() >= 0.6:
-                en = guess; used_old += 1
+            prev = old_by.get((club, shirt))
+            if prev and am not in T.OVERRIDES:
+                if prev.get("a") == am: en = prev["n"]; used_old += 1  # same player as last import: keep the spelling already published
+                elif "a" not in prev and difflib.SequenceMatcher(None, prev["n"].lower(), en.lower()).ratio() >= 0.6: en = prev["n"]; used_old += 1
             ap, mins = parse_apps(r[2], notes, f"{club} {en}")
-            row = {"n": en, "c": club, "pos": pos, "num": shirt, "u23": u23, "ap": ap, "min": mins,
+            row = {"n": en, "a": am, "c": club, "pos": pos, "num": shirt, "u23": u23, "ap": ap, "min": mins,
                    "y": num(r[3]) or 0, "r": num(r[4]) or 0, "g": num(r[5]) or 0, "pg": num(r[6]) or 0}
             if ap is not None and ap > 12: notes.append(f"{club} {en}: {ap} matches looks wrong, cleared"); row["ap"] = row["min"] = None
-            out.append(row)
+            out.append(row); amharic.append((club, shirt, am, en))
     # consistency: goals by players vs goals in the club's matches
     matches = [m for m in json.loads((DATA / "matches.json").read_text(encoding="utf-8")) if m["s"] == "2026-27" and m["hg"] is not None]
     gf = collections.Counter()
@@ -76,8 +77,16 @@ def main():
     out.sort(key=lambda x: (x["c"], POS and ["Goalkeeper", "Defender", "Midfielder", "Forward"].index(x["pos"]), x["num"] or 999, x["n"]))
     print(f"{len(out)} players in {len({r['c'] for r in out})} clubs; {used_old} names taken from the older Soccer.et list; {len(T.AUTO_NAMES)} transliterated")
     for n in notes: print(" !", n)
+    if "--review" in sys.argv:
+        path = sys.argv[sys.argv.index("--review") + 1]
+        rw = openpyxl.Workbook(); sh = rw.active; sh.title = "Players"
+        sh.append(["Club", "Shirt", "Amharic name (from your workbook)", "English spelling (mine)", "Your correction (leave empty if right)"])
+        for r in amharic: sh.append(list(r))
+        for col, w in zip("ABCDE", (26, 7, 34, 30, 34)): sh.column_dimensions[col].width = w
+        rw.save(path); print("review sheet written:", path); return
     if "--dry" in sys.argv: print("dry run: nothing written"); return
     (DATA / "squads.json").write_text(json.dumps(out, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     (ROOT / "scripts" / "player_names_review.json").write_text(json.dumps(dict(sorted(T.AUTO_NAMES.items())), ensure_ascii=False, indent=1), encoding="utf-8")
 
-main()
+if __name__ == "__main__":
+    main()

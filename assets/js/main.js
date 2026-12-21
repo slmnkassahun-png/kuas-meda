@@ -1,8 +1,9 @@
 import { h, s, clear, logoMark } from "./dom.js";
 import { t, initLang, setLang, getLang, LANGS, BETA } from "./i18n.js";
-import { loadData } from "./data.js";
+import { loadData, pname } from "./data.js";
 import * as V from "./views.js";
 import * as H from "./hub.js";
+import { applyA11y, getTextLevel, setTextLevel, toggleContrast, contrastOn, reportUrl, countVisit, installDismissed, dismissInstall } from "./prefs.js";
 
 const app = document.getElementById("app");
 const navEl = document.getElementById("nav");
@@ -47,6 +48,13 @@ function chrome() {
     h("button", { class: "btn-icon", type: "button", title: t("theme"), "aria-label": t("theme"), onclick: toggleTheme }, themeIcon()));
   clear(footEl);
   footEl.append(h("span", null, t("footer"), BETA.has(getLang()) ? ` ${t("lang.beta")}` : ""), h("span", null, h("a", { href: "#/compare" }, t("nav.compare")), " · ", h("a", { href: "#/history" }, t("nav.history")), " · ", h("a", { href: "#/about" }, t("nav.about")), " · © Kuas-Meda"));
+  footEl.append(h("div", { class: "foot-tools" },
+    h("span", { class: "ft-label" }, t("a11y.text")),
+    h("button", { class: "calbtn", type: "button", "aria-label": `${t("a11y.text")} −`, onclick: () => { setTextLevel(getTextLevel() - 1); } }, "A−"),
+    h("button", { class: "calbtn", type: "button", "aria-label": `${t("a11y.text")} +`, onclick: () => { setTextLevel(getTextLevel() + 1); } }, "A+"),
+    h("button", { class: "calbtn", type: "button", "aria-pressed": contrastOn() ? "true" : "false", onclick: () => { toggleContrast(); chrome(); } }, t("a11y.contrast")),
+    h("button", { class: "calbtn", type: "button", onclick: () => { setTextLevel(0); if (contrastOn()) toggleContrast(); chrome(); } }, t("a11y.reset")),
+    h("a", { class: "reportlink", href: reportUrl(document.title.replace(/ · .*/, "") || "Kuas-Meda", t("report.q")), target: "_blank", rel: "noopener noreferrer" }, t("report"))));
   document.querySelector(".skip").textContent = t("skip");
 }
 
@@ -72,7 +80,7 @@ function viewFor({ parts, q }) {
   if (a === "transfers") return [H.transfersView(data), t("nav.transfers")];
   if (a === "heatmaps") return [H.heatmapsView(data), t("nav.heatmaps")];
   if (a === "search") return [V.searchView(data), t("search")];
-  if (a === "player" && b && data.playerById.has(b)) return [V.playerView(data, b), data.playerById.get(b).n];
+  if (a === "player" && b && data.playerById.has(b)) return [V.playerView(data, b), pname(data.playerById.get(b), getLang())];
   if (a === "about") return [V.aboutView(data), t("nav.about")];
   return [V.notFound(), t("notfound")];
 }
@@ -89,7 +97,25 @@ function render() {
   if (key !== lastKey) { window.scrollTo(0, 0); app.focus({ preventScroll: true }); lastKey = key; }
 }
 
+function installHint() {
+  const visits = countVisit();
+  const standalone = matchMedia("(display-mode: standalone)").matches || navigator.standalone;
+  if (standalone || installDismissed() || visits < 2) return;
+  let bar = null, deferred = null;
+  const close = () => { dismissInstall(); if (bar) bar.remove(); bar = null; };
+  const show = (text, withInstall) => {
+    if (bar) bar.remove();
+    bar = h("div", { class: "install", role: "region", "aria-label": t("install.btn") }, h("span", null, text),
+      withInstall ? h("button", { class: "btn small", type: "button", onclick: async () => { if (deferred) { deferred.prompt(); try { await deferred.userChoice; } catch { /* ignore */ } } close(); } }, t("install.btn")) : null,
+      h("button", { class: "calbtn", type: "button", onclick: close }, t("install.close")));
+    document.body.append(bar);
+  };
+  addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); deferred = e; show(t("install.title"), true); });
+  if (/iphone|ipad|ipod/i.test(navigator.userAgent)) show(t("install.ios"), false);
+}
+
 async function start() {
+  applyA11y();
   try { const th = localStorage.getItem("km-theme"); if (th === "dark" || th === "light") document.documentElement.dataset.theme = th; } catch { /* ignore */ }
   initLang();
   document.getElementById("brand-mark").append(logoMark());
@@ -117,4 +143,5 @@ function setupExtras() {
   }
 }
 setupExtras();
+installHint();
 start();

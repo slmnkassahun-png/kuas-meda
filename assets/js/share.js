@@ -1,7 +1,7 @@
 // Share cards: draws a PNG on a canvas in the browser. Nothing is uploaded anywhere.
 import { initialsOf, badgeColor } from "./dom.js";
 import { t, getLang, fmtDate } from "./i18n.js";
-import { clubName, seasonLabel, formOf, topScorers, latestWeekResults } from "./data.js";
+import { clubName, seasonLabel, formOf, topScorers, latestWeekResults, pname } from "./data.js";
 
 const W = 1080, H = 1350;
 const FONT = '"Segoe UI", system-ui, -apple-system, "Noto Sans", "Noto Sans Ethiopic", "Nyala", sans-serif';
@@ -88,7 +88,7 @@ function drawScorers(d) {
     if (i === 0) { ctx.fillStyle = COL.gold; ctx.fillRect(50, y, 8, rh - 8); }
     ctx.textBaseline = "middle"; ctx.textAlign = "center"; ctx.fillStyle = COL.mute; ctx.font = `700 30px ${FONT}`; ctx.fillText(String(i + 1), 100, cy);
     disc(ctx, 170, cy, 28, club);
-    ctx.textAlign = "left"; ctx.fillStyle = COL.chalk; ctx.font = `700 32px ${FONT}`; ctx.fillText(fit(ctx, p.n, 560), 215, cy - 14);
+    ctx.textAlign = "left"; ctx.fillStyle = COL.chalk; ctx.font = `700 32px ${FONT}`; ctx.fillText(fit(ctx, pname(p, lang), 560), 215, cy - 14);
     ctx.fillStyle = COL.mute; ctx.font = `500 24px ${FONT}`; ctx.fillText(fit(ctx, club, 560), 215, cy + 20);
     ctx.textAlign = "right"; ctx.fillStyle = COL.gold; ctx.font = `800 44px ${FONT}`; ctx.fillText(String(p.g), W - 90, cy);
   });

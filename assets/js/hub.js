@@ -2,7 +2,8 @@
 // Rebuilt to follow the site's security rules: no innerHTML, no inline handlers, no inline styles.
 // Anything a visitor types is kept only in their own browser (localStorage).
 import { h, s } from "./dom.js";
-import { t } from "./i18n.js";
+import { t, getLang } from "./i18n.js";
+import { pname } from "./data.js";
 
 const KEYS = { transfers: "km_transfers_v1", careers: "km_careers_v1", venues: "km_venues_v1", heat: "km_heat_v1" };
 const MAX_ROWS = 500, MAX_LEN = 80;
@@ -56,10 +57,10 @@ export function playersView(d) {
   const sqList = h("div");
   const drawSq = () => {
     const q = val("sq-q").toLowerCase(), c = val("sq-c"), po = val("sq-p");
-    const rows = d.squads.filter((p) => (!c || p.c === c) && (!po || p.pos === po) && (!q || p.n.toLowerCase().includes(q)));
+    const rows = d.squads.filter((p) => (!c || p.c === c) && (!po || p.pos === po) && (!q || p.n.toLowerCase().includes(q) || (p.a || "").includes(q)));
     sqList.replaceChildren(h("p", { class: "muted", "aria-live": "polite" }, t("players.count", { n: rows.length })),
       rows.length ? table([t("col.player"), t("club"), t("col.posi"), t("col.num"), t("col.mp"), t("col.min"), t("col.goals"), t("col.yc"), t("col.rc")],
-        rows.slice(0, 300).map((p) => h("tr", null, cellsLeft([h("a", { href: `#/player/${p.id}` }, p.n), clubName(p.c), p.pos ? t(`pos.${p.pos.toLowerCase()}`) : "", p.num, p.ap, p.min, p.g, p.y, p.r]))), t("nav.players"))
+        rows.slice(0, 300).map((p) => h("tr", null, cellsLeft([h("a", { href: `#/player/${p.id}` }, pname(p, getLang())), clubName(p.c), p.pos ? t(`pos.${p.pos.toLowerCase()}`) : "", p.num, p.ap, p.min, p.g, p.y, p.r]))), t("nav.players"))
         : h("p", { class: "muted" }, t("nomatches")));
   };
   sq.addEventListener("input", drawSq); sqClub.addEventListener("change", drawSq); sqPos.addEventListener("change", drawSq);
@@ -67,7 +68,7 @@ export function playersView(d) {
   const top = d.squads.filter((p) => p.g > 0).sort((a, b) => b.g - a.g || (a.ap ?? 99) - (b.ap ?? 99) || a.n.localeCompare(b.n)).slice(0, 15);
   const topSection = top.length ? h("section", null, h("h2", null, t("players.top")),
     table(["#", t("col.player"), t("club"), t("col.goals"), t("players.pen"), t("col.mp")],
-      top.map((p, i) => h("tr", null, cellsLeft([i + 1, h("a", { href: `#/player/${p.id}` }, p.n), clubName(p.c), p.g, p.pg, p.ap]))), t("players.top"))) : null;
+      top.map((p, i) => h("tr", null, cellsLeft([i + 1, h("a", { href: `#/player/${p.id}` }, pname(p, getLang())), clubName(p.c), p.g, p.pg, p.ap]))), t("players.top"))) : null;
 
   // 2) Season-by-season record (one club so far)
   const seasons = [...new Set(d.players.map((p) => p.s))].sort().reverse();
