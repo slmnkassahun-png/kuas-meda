@@ -7,6 +7,7 @@ const PAGE = 60;
 const nm = (d, id) => clubName(d, id, getLang());
 const link = (href, text, cls) => h("a", { href, class: cls }, text);
 const clubLink = (d, id) => link(`#/club/${id}`, nm(d, id));
+const playerLink = (p) => link(`#/player/${p.id}`, p.n);
 const clubCell = (d, id) => h("span", { class: "clubcell" }, badge(nm(d, id)), clubLink(d, id));
 
 const ZONE_BOTTOM = 3; // number of clubs marked at the bottom of the current table; change if league rules say otherwise
@@ -129,7 +130,7 @@ export function home(d) {
       h("section", { class: "card" }, h("div", { class: "card-head" }, h("h2", null, t("latest")), shareBtn(d, "results")),
         matchList(d, lastPlayed), h("p", null, link("#/results", t("allresults")))),
       scorers.length ? h("section", { class: "card" }, h("div", { class: "card-head" }, h("h2", null, `${t("home.scorers")} · ${seasonLabel(latest)}`), shareBtn(d, "scorers")),
-        h("ol", { class: "scorelist" }, scorers.map((p) => h("li", null, h("span", { class: "who" }, h("b", null, p.n), clubLink(d, p.c)), h("span", { class: "goals" }, p.g)))),
+        h("ol", { class: "scorelist" }, scorers.map((p) => h("li", null, h("span", { class: "who" }, h("b", null, playerLink(p)), clubLink(d, p.c)), h("span", { class: "goals" }, p.g)))),
         h("p", null, link("#/players", t("nav.players")))) : null,
       h("section", { class: "card" }, h("h2", null, t("titles")), bars(d.titles.slice(0, 6)), h("p", null, link("#/history", t("nav.history"))))),
     h("div", { class: "tiles spaced" }, tile(d.played.length, t("stat.matches")), tile(d.seasons.length, t("stat.seasons")),
@@ -227,7 +228,7 @@ function squadSection(d, id) {
   if (!list.length) return null;
   const rank = (p) => { const i = POS_ORDER.indexOf(p.pos); return i < 0 ? 9 : i; };
   list.sort((a, b) => rank(a) - rank(b) || (a.num ?? 999) - (b.num ?? 999) || a.n.localeCompare(b.n));
-  const rows = list.map((p) => h("tr", null, h("td", { class: "l" }, p.n), h("td", null, p.pos ? t(`pos.${p.pos.toLowerCase()}`) : "—"), h("td", null, p.num ?? "—"), h("td", null, p.ap ?? "—"), h("td", null, p.min ?? "—"), h("td", null, p.g ?? 0), h("td", null, p.y ?? 0), h("td", null, p.r ?? 0)));
+  const rows = list.map((p) => h("tr", null, h("td", { class: "l" }, playerLink(p)), h("td", null, p.pos ? t(`pos.${p.pos.toLowerCase()}`) : "—"), h("td", null, p.num ?? "—"), h("td", null, p.ap ?? "—"), h("td", null, p.min ?? "—"), h("td", null, p.g ?? 0), h("td", null, p.y ?? 0), h("td", null, p.r ?? 0)));
   return h("section", null, h("h2", null, `${t("players.squads")} (${list.length})`),
     h("div", { class: "table-wrap", role: "region", tabindex: 0, "aria-label": t("players.squads") }, h("table", null,
       h("thead", null, h("tr", null, h("th", { scope: "col", class: "l" }, t("col.player")), h("th", { scope: "col" }, t("col.posi")), h("th", { scope: "col" }, t("col.num")), ...["col.mp", "col.min", "col.goals", "col.yc", "col.rc"].map((k) => h("th", { scope: "col" }, t(k))))),
@@ -298,3 +299,43 @@ export function loading() {
 }
 export function failed() { return h("div", { class: "state", role: "alert" }, t("failed")); }
 export { clear, logoMark };
+
+export function searchView(d) {
+  const input = h("input", { id: "q-search", type: "search", placeholder: t("search.ph"), autocomplete: "off", maxlength: 40 });
+  const out = h("div", { "aria-live": "polite" });
+  const run = () => {
+    const q = input.value.trim().toLowerCase();
+    if (q.length < 2) { out.replaceChildren(h("p", { class: "muted" }, t("search.hint"))); return; }
+    const clubs = d.clubs.filter((c) => [c.name, c.am, c.city].some((x) => x && x.toLowerCase().includes(q))).slice(0, 12);
+    const players = d.squads.filter((p) => p.n.toLowerCase().includes(q)).slice(0, 20);
+    if (!clubs.length && !players.length) { out.replaceChildren(h("p", { class: "muted" }, t("search.none"))); return; }
+    out.replaceChildren(
+      clubs.length ? h("section", null, h("h2", null, t("nav.clubs")), h("ul", { class: "results-list" }, clubs.map((c) => h("li", null, clubCell(d, c.id), h("span", { class: "muted" }, c.city || ""))))) : null,
+      players.length ? h("section", null, h("h2", null, t("nav.players")), h("ul", { class: "results-list" }, players.map((p) => h("li", null, h("span", { class: "clubcell" }, badge(nm(d, p.c)), playerLink(p)), h("span", { class: "muted" }, `${nm(d, p.c)} · ${p.pos ? t(`pos.${p.pos.toLowerCase()}`) : ""}`))))) : null);
+  };
+  input.addEventListener("input", run);
+  queueMicrotask(() => { input.focus(); run(); });
+  return h("div", null, h("div", { class: "page-head" }, h("h1", null, t("search"))), h("div", { class: "searchbox" }, input), out);
+}
+
+export function playerView(d, id) {
+  const p = d.playerById.get(id);
+  const club = nm(d, p.c);
+  const clubGoals = d.played.filter((m) => m.s === d.latestSeason && (m.h === p.c || m.a === p.c)).reduce((n, m) => n + (m.h === p.c ? m.hg : m.ag), 0);
+  const tile = (n, label) => h("div", { class: "tile" }, h("b", null, n), h("span", null, label));
+  const hasMin = Number.isInteger(p.min) && p.min >= 90;
+  const mates = d.squads.filter((x) => x.c === p.c && x.id !== p.id).sort((a, b) => (b.min || 0) - (a.min || 0)).slice(0, 12);
+  return h("div", null,
+    h("p", null, link("#/players", `← ${t("player.back")}`)),
+    h("div", { class: "club-head club-hero", vars: { "--club": badgeColor(club) } }, badge(club),
+      h("div", null, h("h1", null, p.n), h("p", { class: "sub" }, h("a", { href: `#/club/${p.c}`, class: "herolink" }, club)),
+        h("p", { class: "chips-line" }, p.pos ? h("span", { class: "pill" }, t(`pos.${p.pos.toLowerCase()}`)) : null, p.num ? h("span", { class: "pill" }, `#${p.num}`) : null, p.u23 ? h("span", { class: "pill" }, t("player.u23")) : null))),
+    h("h2", null, `${t("player.stats")} · ${seasonLabel(d.latestSeason)}`),
+    h("div", { class: "tiles" }, tile(p.ap ?? "—", t("col.mp")), tile(p.min ?? "—", t("col.min")), tile(p.g ?? 0, t("col.goals")), tile(p.pg ?? 0, t("col.pen")), tile(p.y ?? 0, t("col.yc")), tile(p.r ?? 0, t("col.rc"))),
+    h("div", { class: "tiles" },
+      tile(hasMin ? ((p.g * 90) / p.min).toFixed(2) : "—", t("player.g90")),
+      tile(p.ap && hasMin ? Math.round(p.min / p.ap) : "—", t("player.mpa")),
+      tile(clubGoals && p.g ? `${Math.round((p.g / clubGoals) * 100)}%` : "—", t("player.share"))),
+    mates.length ? h("section", null, h("h2", null, `${t("player.mates")} · ${club}`), h("ul", { class: "results-list" }, mates.map((x) => h("li", null, playerLink(x), h("span", { class: "muted" }, `${x.pos ? t(`pos.${x.pos.toLowerCase()}`) : ""}${x.g ? ` · ${x.g} ${t("col.goals")}` : ""}`))))) : null,
+    h("p", { class: "notice" }, t("player.note")));
+}

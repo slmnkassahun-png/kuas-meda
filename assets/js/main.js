@@ -32,6 +32,7 @@ function chrome() {
   clear(toolsEl);
   const next = getLang() === "en" ? "am" : "en";
   toolsEl.append(
+    h("a", { class: "btn-icon", href: "#/search", title: `${t("search")} (/)`, "aria-label": t("search") }, "⌕"),
     h("button", { class: "btn-icon", type: "button", title: t("lang"), "aria-label": `${t("lang")}: ${LANGS[next]}`, onclick: () => { setLang(next); render(); } }, LANGS[next]),
     h("button", { class: "btn-icon", type: "button", title: t("theme"), "aria-label": t("theme"), onclick: toggleTheme }, "◐"));
   clear(footEl);
@@ -60,6 +61,8 @@ function viewFor({ parts, q }) {
   if (a === "stadiums") return [H.stadiumsView(data), t("nav.stadiums")];
   if (a === "transfers") return [H.transfersView(data), t("nav.transfers")];
   if (a === "heatmaps") return [H.heatmapsView(data), t("nav.heatmaps")];
+  if (a === "search") return [V.searchView(data), t("search")];
+  if (a === "player" && b && data.playerById.has(b)) return [V.playerView(data, b), data.playerById.get(b).n];
   if (a === "about") return [V.aboutView(data), t("nav.about")];
   return [V.notFound(), t("notfound")];
 }
@@ -86,4 +89,22 @@ async function start() {
   render();
   addEventListener("hashchange", render);
 }
+function setupExtras() {
+  // "/" opens search, unless the visitor is typing in a field
+  addEventListener("keydown", (e) => {
+    const tag = (e.target && e.target.tagName) || "";
+    if (e.key === "/" && !e.ctrlKey && !e.metaKey && !/^(INPUT|SELECT|TEXTAREA)$/.test(tag)) { e.preventDefault(); nav("#/search"); }
+  });
+  // Offline banner
+  const bar = h("div", { class: "offline", role: "status" }, t("offline"));
+  bar.hidden = navigator.onLine;
+  document.body.prepend(bar);
+  addEventListener("offline", () => { bar.textContent = t("offline"); bar.hidden = false; });
+  addEventListener("online", () => { bar.hidden = true; });
+  // Installable + offline: the service worker only runs on https or localhost
+  if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
+    addEventListener("load", () => { navigator.serviceWorker.register("sw.js").catch(() => { /* optional */ }); });
+  }
+}
+setupExtras();
 start();

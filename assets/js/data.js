@@ -14,6 +14,13 @@ export async function loadData() {
   const opt = async (f) => { try { const r = await fetch(`data/${f}.json`, { credentials: "omit", cache: "no-cache" }); return r.ok ? await r.json() : []; } catch { return []; } };
   const [players, stadiums, squads] = await Promise.all([opt("players"), opt("stadiums"), opt("squads")]);
 
+  const slug = (x) => x.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "player";
+  const taken = new Map();
+  for (const p of Array.isArray(squads) ? squads : []) {
+    const base = `${p.c}-${slug(p.n)}`, k = taken.get(base) || 0; taken.set(base, k + 1);
+    p.id = k ? `${base}-${k + 1}` : base;
+  }
+  const playerById = new Map((Array.isArray(squads) ? squads : []).map((p) => [p.id, p]));
   const clubById = new Map(clubs.map((c) => [c.id, c]));
   const seasons = Object.keys(standings).sort();
   const matchSeasons = [...new Set(matches.map((m) => m.s))].sort();
@@ -26,7 +33,7 @@ export async function loadData() {
   }
   const titles = [...titleCount.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
 
-  return { squads: Array.isArray(squads) ? squads : [], players: Array.isArray(players) ? players : [], stadiums: Array.isArray(stadiums) ? stadiums : [], clubs, clubById, standings, seasons, matches, played, matchSeasons, champions, titles, meta,
+  return { playerById, squads: Array.isArray(squads) ? squads : [], players: Array.isArray(players) ? players : [], stadiums: Array.isArray(stadiums) ? stadiums : [], clubs, clubById, standings, seasons, matches, played, matchSeasons, champions, titles, meta,
     latestSeason: seasons[seasons.length - 1] };
 }
 
