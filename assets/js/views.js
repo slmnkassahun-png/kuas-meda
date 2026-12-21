@@ -1,5 +1,5 @@
 import { h, s, badge, badgeColor, clear, logoMark } from "./dom.js";
-import { t, getLang, fmtDate, fmtTime, dayKey } from "./i18n.js";
+import { t, getLang, fmtDate, fmtTime, dayKey, aboutExtra } from "./i18n.js";
 import { record, headToHead, clubName, seasonLabel, formOf, topScorers, matchweek } from "./data.js";
 import { shareCard } from "./share.js";
 
@@ -280,7 +280,7 @@ export function aboutView(d) {
     ["ግላዊነትና ደኅንነት", "ይህ ድር ጣቢያ ኩኪ አያስቀምጥም፤ የውጭ ስክሪፕት፣ ፎንት ወይም ትንታኔ አይጭንም። የቋንቋና የገጽታ ምርጫዎ በአሳሽዎ ውስጥ ብቻ ይቀመጣል።"],
     ["እርማቶች", "ስህተት አግኝተዋል ወይስ መረጃዎ እንዲወገድ ይፈልጋሉ? በፕሮጀክቱ ማከማቻ ውስጥ issue ይክፈቱ።"],
   ];
-  const body = getLang() === "am" ? am : en;
+  const body = getLang() === "am" ? am : (aboutExtra(getLang()) || en);
   return h("div", { class: "prose" }, h("h1", null, t("about.title")),
     body.map(([title, text]) => [h("h2", null, title), h("p", null, text)]),
     h("p", { class: "muted" }, t("dataasof", { date: d.meta.built })));

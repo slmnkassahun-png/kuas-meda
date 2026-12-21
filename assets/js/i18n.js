@@ -1,6 +1,14 @@
 // UI strings. English is the source; Amharic must be reviewed by a native speaker before launch.
-// Add Afaan Oromoo by adding an "om" column and the option in LANGS.
-export const LANGS = { en: "English", am: "አማርኛ" };
+// English and Amharic live in STR below. Afaan Oromoo, Somali and Afar live in lang/*.js (English is the fallback for any missing key).
+// A language appears in the menu only when its file has translations, so Afar stays hidden until someone fills lang/aa.js.
+import OM from "./lang/om.js";
+import SO from "./lang/so.js";
+import AA from "./lang/aa.js";
+const EXTRA = { om: OM, so: SO, aa: AA };
+const NAMES = { en: "English", am: "አማርኛ", om: "Afaan Oromoo", so: "Soomaali", aa: "Qafar af" };
+export const BETA = new Set(Object.keys(EXTRA).filter((k) => Object.keys(EXTRA[k].s).length));
+export const LANGS = Object.fromEntries(Object.entries(NAMES).filter(([k]) => k === "en" || k === "am" || BETA.has(k)));
+export const aboutExtra = (l) => (EXTRA[l] && EXTRA[l].about.length ? EXTRA[l].about : null);
 
 const STR = {
   skip: ["Skip to content", "ወደ ይዘት ዝለል"],
@@ -27,7 +35,7 @@ const STR = {
   "player.mates": ["Teammates", "የቡድን አጋሮች"], "player.u23": ["Under 23", "ከ23 ዓመት በታች"], "player.back": ["All players", "ሁሉም ተጫዋቾች"], "player.nomin": ["Minutes not available", "ደቂቃዎች አልተገኙም"],
   "player.note": ["The name is transliterated from Amharic and may be misspelled. Stats come from the 2026/27 player tracker.", "ስሙ ከአማርኛ የተፃፈ ስለሆነ ሊሳሳት ይችላል። ስታቲስቲክሱ ከ2019 የተጫዋቾች መከታተያ የተወሰደ ነው።"],
   "col.pen": ["Pens", "ፍጹም ቅጣት"],
-  theme: ["Theme", "ገጽታ"], lang: ["Language", "ቋንቋ"],
+  theme: ["Theme", "ገጽታ"], lang: ["Language", "ቋንቋ"], "lang.beta": ["This translation is a draft. Tell us what to fix.", "ይህ ትርጉም ረቂቅ ነው።"],
   loading: ["Loading…", "በመጫን ላይ…"], failed: ["The data could not be loaded. Please refresh the page.", "መረጃውን መጫን አልተቻለም። እባክዎ ገጹን ያድሱ።"],
   notfound: ["Page not found", "ገጹ አልተገኘም"], backhome: ["Back to home", "ወደ መነሻ ተመለስ"],
   "hero.eyebrow": ["Ethiopian Premier League data", "የኢትዮጵያ ፕሪሚየር ሊግ መረጃ"],
@@ -89,7 +97,7 @@ export function initLang() {
   let saved = null;
   try { saved = localStorage.getItem("km-lang"); } catch { /* storage may be blocked */ }
   const nav = (navigator.language || "en").toLowerCase();
-  lang = saved && LANGS[saved] ? saved : nav.startsWith("am") ? "am" : "en";
+  lang = saved && LANGS[saved] ? saved : (Object.keys(LANGS).find((k) => k !== "en" && nav.startsWith(k)) || "en");
   document.documentElement.lang = lang;
   return lang;
 }
@@ -101,16 +109,18 @@ export function setLang(l) {
 }
 export function t(key, vars) {
   const row = STR[key];
-  let out = row ? (row[ORDER.indexOf(lang)] || row[0]) : key;
+  const extra = EXTRA[lang] && EXTRA[lang].s[key];
+  let out = extra || (row ? (row[ORDER.indexOf(lang)] || row[0]) : key);
   if (vars) for (const [k, v] of Object.entries(vars)) out = out.replace(`{${k}}`, String(v));
   return out;
 }
 
-// Dates use the Addis Ababa time zone. In Amharic the Ethiopian calendar is shown.
+// Dates use the Addis Ababa time zone. In Amharic the Ethiopian calendar is shown; other languages use the Gregorian calendar.
 export function fmtDate(iso) {
   const d = new Date(iso);
   const opts = { timeZone: "Africa/Addis_Ababa", day: "numeric", month: "short", year: "numeric" };
-  try { return new Intl.DateTimeFormat(lang === "am" ? "am-ET-u-ca-ethiopic" : "en-GB", opts).format(d); }
+  const loc = lang === "am" ? "am-ET-u-ca-ethiopic" : Intl.DateTimeFormat.supportedLocalesOf([lang]).length && lang !== "en" ? lang : "en-GB";
+  try { return new Intl.DateTimeFormat(loc, opts).format(d); }
   catch { return d.toISOString().slice(0, 10); }
 }
 export function fmtTime(iso) {
