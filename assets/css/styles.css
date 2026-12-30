@@ -435,7 +435,7 @@ th[aria-sort="descending"] .sortbtn::after { content: " ▼"; }
 }
 
 /* ---- Match pages, table tabs, data page ---- */
-a.score { text-decoration: none; color: inherit; display: inline-block; }
+a.score { text-decoration: none; color: var(--score-fg); display: inline-block; }
 a.score:hover { outline: 2px solid var(--accent); }
 a.score.pending { color: var(--muted); }
 .match-hero { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 12px; text-align: center; }
