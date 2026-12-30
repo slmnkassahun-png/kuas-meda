@@ -275,8 +275,10 @@
   "week": 2,
   "h": "welwalo-adigrat-university",
   "a": "fasil-kenema",
-  "hg": null,
-  "ag": null
+  "hg": 0,
+  "ag": 0,
+  "d": "2026-12-16T13:00Z",
+  "v": "Adama"
  },
  {
   "week": 2,
@@ -453,8 +455,17 @@
   "week": 3,
   "h": "sidama-bunna",
   "a": "ethiopian-insurance",
-  "hg": null,
-  "ag": null
+  "hg": 1,
+  "ag": 0,
+  "d": "2026-12-23T13:00Z",
+  "v": "Hawassa",
+  "g": [
+   {
+    "p": "Biniyam Belay",
+    "m": "76",
+    "s": "h"
+   }
+  ]
  },
  {
   "week": 4,
@@ -1529,28 +1540,31 @@
  },
  {
   "week": 10,
-  "h": "ethiopian-insurance",
-  "a": "wolaitta-dicha",
-  "hg": null,
-  "ag": null,
-  "d": "2026-12-18T12:30Z",
-  "v": "Addis Ababa"
- },
- {
-  "week": 10,
   "h": "sidama-bunna",
   "a": "ethio-electric",
-  "hg": null,
-  "ag": null,
+  "hg": 1,
+  "ag": 1,
   "d": "2026-12-19T12:00Z",
-  "v": "Hawassa"
+  "v": "Hawassa",
+  "g": [
+   {
+    "p": "Biirhanu Beqele",
+    "m": "55",
+    "s": "h"
+   },
+   {
+    "p": "Abnet Tesfaye",
+    "m": "90",
+    "s": "a"
+   }
+  ]
  },
  {
   "week": 10,
   "h": "ethiopia-nigd-bank",
   "a": "hadiya-hossana",
-  "hg": null,
-  "ag": null,
+  "hg": 0,
+  "ag": 0,
   "d": "2026-12-19T12:30Z",
   "v": "Addis Ababa"
  },
@@ -1558,8 +1572,8 @@
   "week": 10,
   "h": "hawassa-city",
   "a": "saint-george",
-  "hg": null,
-  "ag": null,
+  "hg": 0,
+  "ag": 1,
   "d": "2026-12-19T15:00Z",
   "v": "Hawassa"
  },
@@ -1567,35 +1581,83 @@
   "week": 10,
   "h": "sheger-ketema",
   "a": "bahir-dar-city",
-  "hg": null,
-  "ag": null,
+  "hg": 2,
+  "ag": 0,
   "d": "2026-12-20T12:00Z",
-  "v": "Adama"
+  "v": "Adama",
+  "g": [
+   {
+    "p": "Biniyam Fiiqru",
+    "m": "13",
+    "s": "h"
+   },
+   {
+    "p": "Bulcha Shura",
+    "m": "32",
+    "s": "h"
+   }
+  ]
  },
  {
   "week": 10,
   "h": "mechal",
   "a": "halaba-ketema",
-  "hg": null,
-  "ag": null,
+  "hg": 1,
+  "ag": 1,
   "d": "2026-12-20T12:30Z",
-  "v": "Addis Ababa"
+  "v": "Addis Ababa",
+  "g": [
+   {
+    "p": "Amanuel Terfa",
+    "m": "50",
+    "s": "h"
+   },
+   {
+    "p": "Shemeket Gugsa",
+    "m": "90",
+    "t": "pen",
+    "s": "a"
+   }
+  ]
  },
  {
   "week": 10,
   "h": "gamo-chencha",
   "a": "ethiopian-coffee",
-  "hg": null,
-  "ag": null,
+  "hg": 1,
+  "ag": 3,
   "d": "2026-12-20T13:00Z",
-  "v": "Arba Minch"
+  "v": "Arba Minch",
+  "g": [
+   {
+    "p": "Yared Mekonin",
+    "m": "48",
+    "s": "h"
+   },
+   {
+    "p": "Tayba Mibonuyumwani",
+    "m": "06",
+    "s": "a"
+   },
+   {
+    "p": "Divayin Wachukuwa",
+    "m": "45+3",
+    "t": "pen",
+    "s": "a"
+   },
+   {
+    "p": "Okay Jul",
+    "m": "61",
+    "s": "a"
+   }
+  ]
  },
  {
   "week": 10,
   "h": "adama-city",
   "a": "fasil-kenema",
-  "hg": null,
-  "ag": null,
+  "hg": 0,
+  "ag": 0,
   "d": "2026-12-20T15:00Z",
   "v": "Adama"
  },
@@ -1603,9 +1665,262 @@
   "week": 10,
   "h": "negele-arsi",
   "a": "welwalo-adigrat-university",
+  "hg": 2,
+  "ag": 0,
+  "d": "2026-12-21T13:00Z",
+  "v": "Hawassa",
+  "g": [
+   {
+    "p": "Mehemednur Nasir",
+    "m": "34",
+    "s": "h"
+   },
+   {
+    "p": "Hebib Kemal",
+    "m": "60",
+    "s": "h"
+   }
+  ]
+ },
+ {
+  "week": 11,
+  "h": "sheger-ketema",
+  "a": "welwalo-adigrat-university",
+  "hg": 0,
+  "ag": 1,
+  "d": "2026-12-26T12:00Z",
+  "v": "Adama",
+  "g": [
+   {
+    "p": "Karlos Damthewe",
+    "m": "90+4",
+    "s": "a"
+   }
+  ]
+ },
+ {
+  "week": 11,
+  "h": "mechal",
+  "a": "hadiya-hossana",
+  "hg": 1,
+  "ag": 1,
+  "d": "2026-12-26T12:30Z",
+  "v": "Addis Ababa",
+  "g": [
+   {
+    "p": "Yabisra Tesfaye",
+    "m": "71",
+    "s": "h"
+   },
+   {
+    "p": "Dagim Desaleny",
+    "m": "19",
+    "s": "a"
+   }
+  ]
+ },
+ {
+  "week": 11,
+  "h": "hawassa-city",
+  "a": "ethiopian-coffee",
+  "hg": 0,
+  "ag": 2,
+  "d": "2026-12-26T13:00Z",
+  "v": "Hawassa",
+  "g": [
+   {
+    "p": "Divayin Wachukuwa",
+    "m": "24",
+    "t": "pen",
+    "s": "a"
+   },
+   {
+    "p": "Okay Jul",
+    "m": "42",
+    "s": "a"
+   }
+  ]
+ },
+ {
+  "week": 11,
+  "h": "gamo-chencha",
+  "a": "ethio-electric",
+  "hg": 0,
+  "ag": 0,
+  "d": "2026-12-26T13:00Z",
+  "v": "Arba Minch"
+ },
+ {
+  "week": 11,
+  "h": "adama-city",
+  "a": "bahir-dar-city",
+  "hg": 2,
+  "ag": 1,
+  "d": "2026-12-26T15:00Z",
+  "v": "Adama",
+  "g": [
+   {
+    "p": "Ahmed Husen",
+    "m": "9",
+    "s": "h"
+   },
+   {
+    "p": "Ahmed Husen",
+    "m": "67",
+    "s": "h"
+   },
+   {
+    "p": "Wasawa Jofri",
+    "m": "83",
+    "t": "og",
+    "s": "a"
+   }
+  ]
+ },
+ {
+  "week": 11,
+  "h": "negele-arsi",
+  "a": "fasil-kenema",
+  "hg": 0,
+  "ag": 0,
+  "d": "2026-12-27T12:00Z",
+  "v": "Hawassa"
+ },
+ {
+  "week": 11,
+  "h": "ethiopia-nigd-bank",
+  "a": "wolaitta-dicha",
+  "hg": 1,
+  "ag": 0,
+  "d": "2026-12-27T12:30Z",
+  "v": "Addis Ababa",
+  "g": [
+   {
+    "p": "Samon Piter",
+    "m": "79",
+    "s": "h"
+   }
+  ]
+ },
+ {
+  "week": 11,
+  "h": "sidama-bunna",
+  "a": "saint-george",
+  "hg": 0,
+  "ag": 0,
+  "d": "2026-12-27T15:00Z",
+  "v": "Hawassa"
+ },
+ {
+  "week": 11,
+  "h": "ethiopian-insurance",
+  "a": "halaba-ketema",
+  "hg": 3,
+  "ag": 1,
+  "d": "2026-12-28T12:30Z",
+  "v": "Addis Ababa",
+  "g": [
+   {
+    "p": "Wagene Gezaheny",
+    "m": "20",
+    "s": "h"
+   },
+   {
+    "p": "Abdisa Jemal",
+    "m": "36",
+    "s": "h"
+   },
+   {
+    "p": "Samuel Saliso",
+    "m": "70",
+    "s": "h"
+   },
+   {
+    "p": "Yared Mehemed",
+    "m": "45+2",
+    "s": "a"
+   }
+  ]
+ },
+ {
+  "week": 12,
+  "h": "mechal",
+  "a": "adama-city",
   "hg": null,
   "ag": null,
-  "d": "2026-12-21T13:00Z",
-  "v": "Hawassa"
+  "d": "2027-01-01T12:30Z",
+  "v": "Addis Ababa"
+ },
+ {
+  "week": 12,
+  "h": "halaba-ketema",
+  "a": "hawassa-city",
+  "hg": null,
+  "ag": null,
+  "d": "2027-01-01T13:00Z",
+  "v": "Halaba"
+ },
+ {
+  "week": 12,
+  "h": "ethiopia-nigd-bank",
+  "a": "sheger-ketema",
+  "hg": null,
+  "ag": null,
+  "d": "2027-01-02T12:30Z",
+  "v": "Addis Ababa"
+ },
+ {
+  "week": 12,
+  "h": "fasil-kenema",
+  "a": "ethio-electric",
+  "hg": null,
+  "ag": null,
+  "d": "2027-01-02T13:00Z",
+  "v": "Bahir Dar"
+ },
+ {
+  "week": 12,
+  "h": "welwalo-adigrat-university",
+  "a": "ethiopian-coffee",
+  "hg": null,
+  "ag": null,
+  "d": "2027-01-02T13:00Z",
+  "v": "Adama"
+ },
+ {
+  "week": 12,
+  "h": "wolaitta-dicha",
+  "a": "sidama-bunna",
+  "hg": null,
+  "ag": null,
+  "d": "2027-01-02T13:00Z",
+  "v": "Halaba"
+ },
+ {
+  "week": 12,
+  "h": "ethiopian-insurance",
+  "a": "negele-arsi",
+  "hg": null,
+  "ag": null,
+  "d": "2027-01-03T12:30Z",
+  "v": "Addis Ababa"
+ },
+ {
+  "week": 12,
+  "h": "bahir-dar-city",
+  "a": "saint-george",
+  "hg": null,
+  "ag": null,
+  "d": "2027-01-03T13:00Z",
+  "v": "Bahir Dar"
+ },
+ {
+  "week": 12,
+  "h": "hadiya-hossana",
+  "a": "gamo-chencha",
+  "hg": null,
+  "ag": null,
+  "d": "2027-01-03T13:00Z",
+  "v": "Hossana"
  }
 ]

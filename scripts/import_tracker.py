@@ -46,7 +46,7 @@ CLUB_RULES = [  # first match wins; the order matters
     ("ሀላባ", "halaba-ketema"), ("ሃላባ", "halaba-ketema"), ("ጊዮርጊስ", "saint-george"), ("ነገሌ", "negele-arsi"),
     ("ድቻ", "wolaitta-dicha"), ("ዲቻ", "wolaitta-dicha"), ("ፋሲል", "fasil-kenema"), ("ሀዲያ", "hadiya-hossana"),
     ("ሀድያ", "hadiya-hossana"), ("ባህርዳር", "bahir-dar-city"), ("ባህር ዳር", "bahir-dar-city"),
-    ("ሃዋሳ", "hawassa-city"), ("ሀዋሳ", "hawassa-city"), ("መቻል", "mechal"), ("ሸገር", "sheger-ketema"),
+    ("ሃዋሳ", "hawassa-city"), ("ሀዋሳ", "hawassa-city"), ("መቻል", "mechal"), ("ሸገር", "sheger-ketema"), ("ሽገር", "sheger-ketema"),
     ("ጋሞ", "gamo-chencha"), ("ቡና", "ethiopian-coffee"),
 ]
 def club_id(text):
@@ -124,8 +124,14 @@ def parse_date(cell, rownote):
         m2 = re.search(r"(\d{1,2})\s+(\d{4})", s)
         if not mn or not m2: return None
         d, y = int(m2.group(1)), int(m2.group(2)); mo = mn
+    if y == 2018 and 2019 in NEW_YEAR and mo <= 9 and NEW_YEAR.get(2018) is None:  # typo: previous year typed in the 2019 season
+        print(f"note: {rownote}: year 2018 read as 2019 ({s.strip()!r})"); y = 2019
     g = eth_to_greg(y, mo, d)
     if wd is not None and g.weekday() != wd:
+        for off in (1, -1):  # off-by-one day typo: trust the weekday
+            if (g + datetime.timedelta(days=off)).weekday() == wd:
+                print(f"note: {rownote}: weekday does not match {s.strip()!r}; used {g + datetime.timedelta(days=off)} (check)")
+                return g + datetime.timedelta(days=off)
         raise ValueError(f"{rownote}: weekday does not match the date {s!r} -> {g}")
     return g
 
