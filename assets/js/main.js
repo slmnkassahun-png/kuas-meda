@@ -3,6 +3,7 @@ import { t, initLang, setLang, getLang, LANGS, BETA } from "./i18n.js";
 import { loadData, pname, clubName } from "./data.js";
 import * as V from "./views.js";
 import * as H from "./hub.js";
+import * as L from "./legal.js";
 import { applyA11y, getTextLevel, setTextLevel, toggleContrast, contrastOn, reportUrl, countVisit, installDismissed, dismissInstall } from "./prefs.js";
 
 const app = document.getElementById("app");
@@ -47,7 +48,7 @@ function chrome() {
     langMenu(),
     h("button", { class: "btn-icon", type: "button", title: t("theme"), "aria-label": t("theme"), onclick: toggleTheme }, themeIcon()));
   clear(footEl);
-  footEl.append(h("span", null, t("footer"), BETA.has(getLang()) ? ` ${t("lang.beta")}` : ""), h("span", null, h("a", { href: "#/compare" }, t("nav.compare")), " · ", h("a", { href: "#/history" }, t("nav.history")), " · ", h("a", { href: "#/data" }, t("nav.data")), " · ", h("a", { href: "#/embed" }, t("emb.title")), " · ", h("a", { href: "#/about" }, t("nav.about")), " · © Kuas-Meda"));
+  footEl.append(h("span", null, t("footer"), BETA.has(getLang()) ? ` ${t("lang.beta")}` : ""), h("span", null, h("a", { href: "#/compare" }, t("nav.compare")), " · ", h("a", { href: "#/history" }, t("nav.history")), " · ", h("a", { href: "#/data" }, t("nav.data")), " · ", h("a", { href: "#/embed" }, t("emb.title")), " · ", h("a", { href: "#/contribute" }, t("legal.contribute")), " · ", h("a", { href: "#/terms" }, t("legal.terms")), " · ", h("a", { href: "#/privacy" }, t("legal.privacy")), " · ", h("a", { href: "#/about" }, t("nav.about")), " · © Kuas-Meda"));
   footEl.append(h("div", { class: "foot-tools" },
     h("span", { class: "ft-label" }, t("a11y.text")),
     h("button", { class: "calbtn", type: "button", "aria-label": `${t("a11y.text")} −`, onclick: () => { setTextLevel(getTextLevel() - 1); } }, "A−"),
@@ -82,6 +83,9 @@ function viewFor({ parts, q }) {
   if (a === "match" && b && data.matchById.has(b)) { const m = data.matchById.get(b); return [V.matchView(data, b), `${clubName(data, m.h, getLang())} – ${clubName(data, m.a, getLang())}`]; }
   if (a === "embed") return [V.embedBuilderView(data), t("emb.title")];
   if (a === "data") return [V.dataView(data), t("nav.data")];
+  if (a === "terms") return [L.termsView(), t("legal.terms")];
+  if (a === "privacy") return [L.privacyView(), t("legal.privacy")];
+  if (a === "contribute") return [L.contributeView(data), t("legal.contribute")];
   if (a === "search") return [V.searchView(data), t("search")];
   if (a === "player" && b && data.playerById.has(b)) return [V.playerView(data, b), pname(data.playerById.get(b), getLang())];
   if (a === "about") return [V.aboutView(data), t("nav.about")];

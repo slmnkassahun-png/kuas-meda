@@ -54,6 +54,8 @@ const STR = {
   "data.rows": ["{n} rows", "{n} ረድፎች"], "data.clubs": ["Clubs: names, Amharic names and cities.", "ክለቦች፦ ስሞች፣ የአማርኛ ስሞችና ከተሞች።"], "data.standings": ["League tables by season.", "የሊግ ደረጃዎች በየውድድር ዘመኑ።"],
   "data.matches": ["Matches with scores, dates, matchweeks and venues. Scorers are recorded for 2026/27.", "ጨዋታዎች ከውጤት፣ ቀን፣ ሳምንትና ሜዳ ጋር። የ2026/27 ግብ አስቆጣሪዎች ተመዝግበዋል።"], "data.champions": ["League champions since 1944 (RSSSF).", "ከ1944 ጀምሮ የሊግ ሻምፒዮኖች (RSSSF)።"],
   "share.link": ["Copy share link", "የማጋሪያ አገናኝ ቅዳ"], "share.copied": ["Copied ✓", "ተቀድቷል ✓"],
+  "legal.terms": ["Terms of use", "የአጠቃቀም ውሎች"], "legal.privacy": ["Privacy notice", "የግላዊነት መግለጫ"], "legal.contact": ["Questions or removal requests: open an issue", "ጥያቄ ወይም የማስወገድ ጥያቄ፦ issue ይክፈቱ"], "legal.updated": ["Last updated", "መጨረሻ የተሻሻለው"],
+  "legal.contribute": ["Contribute results", "ውጤቶችን ያበርክቱ"], "legal.openform": ["Open the contributor form", "የአስተዋጽዖ ፎርሙን ይክፈቱ"], "legal.closed": ["The contributor pilot is not open yet.", "የአስተዋጽዖ ሙከራው ገና አልተከፈተም።"],
   "emb.title": ["Widgets for your website", "ለድር ጣቢያዎ ዊጅቶች"], "emb.intro": ["Add a live table, fixtures, results or top scorers to your blog or fan page. Choose a widget, then copy the code.", "ቀጥታ ሰንጠረዥ፣ መጪ ጨዋታዎች፣ ውጤቶች ወይም ከፍተኛ ግብ አግቢዎችን ወደ ብሎግዎ ወይም የደጋፊ ገጽዎ ያክሉ። ዊጅቱን ይምረጡ፣ ከዚያ ኮዱን ይቅዱ።"],
   "emb.kind": ["Widget", "ዊጅት"], "emb.rows": ["Rows", "ረድፎች"], "emb.preview": ["Preview", "ቅድመ እይታ"], "emb.code": ["Code to paste", "የሚለጠፍ ኮድ"], "emb.copy": ["Copy code", "ኮዱን ቅዳ"],
   "emb.table": ["League table", "የሊግ ሰንጠረዥ"], "emb.fixtures": ["This matchweek", "የዚህ ሳምንት ጨዋታዎች"], "emb.results": ["Latest results", "የቅርብ ውጤቶች"], "emb.scorers": ["Top scorers", "ከፍተኛ ግብ አግቢዎች"],

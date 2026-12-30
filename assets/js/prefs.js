@@ -1,5 +1,5 @@
 // Visitor preferences. Everything is stored only in this browser (localStorage) and every access is guarded.
-const REPO = "https://github.com/slmnkassahun-png/kuas-meda";
+export const REPO = "https://github.com/slmnkassahun-png/kuas-meda";
 const get = (k) => { try { return localStorage.getItem(k); } catch { return null; } };
 const set = (k, v) => { try { if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch { /* ignore */ } };
 
